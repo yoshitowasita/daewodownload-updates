@@ -494,13 +494,107 @@
             color: var(--muted);
         }
 
+        .queue-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input-wrap input {
+            padding: 8px 30px 8px 11px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 6px;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1;
+            padding: 3px 6px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .search-clear-btn:hover {
+            color: var(--text);
+            background: var(--surface-subtle);
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--muted);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-pill:hover {
+            color: var(--text);
+            border-color: var(--muted);
+        }
+
+        .filter-pill.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
         .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             font-size: 11px;
             font-weight: 600;
             padding: 2px 8px;
             border-radius: 999px;
             flex-shrink: 0;
             text-transform: capitalize;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-converting-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--warn);
+            font-weight: 600;
         }
         .badge-queued { background: var(--surface-subtle); color: var(--muted); }
         .badge-downloading { background: var(--info-bg); color: var(--info); }
@@ -728,7 +822,7 @@
         <span class="brand-dot"></span>
         <span>Daewodownload</span>
         <button id="enginePill" class="engine-pill" onclick="updateEngine()" title="Click to check for yt-dlp & UI updates">
-            v1.1.0
+            v1.3.0
         </button>
     </div>
     <div class="topbar-actions">
@@ -824,6 +918,19 @@
             </div>
         </div>
 
+        <div class="queue-controls">
+            <div class="search-input-wrap">
+                <input type="text" id="queueSearchInput" placeholder="Search downloaded or not-yet-downloaded items..." oninput="onQueueFilterChange()" autocomplete="off" />
+                <button type="button" id="queueSearchClear" class="search-clear-btn" onclick="clearQueueSearch()" title="Clear search">&times;</button>
+            </div>
+            <div class="filter-pills" id="queueFilterPills">
+                <button type="button" class="filter-pill active" data-filter="all" onclick="setQueueFilter('all')">All</button>
+                <button type="button" class="filter-pill" data-filter="completed" onclick="setQueueFilter('completed')">Downloaded</button>
+                <button type="button" class="filter-pill" data-filter="pending" onclick="setQueueFilter('pending')">Not Yet</button>
+                <button type="button" class="filter-pill" data-filter="error" onclick="setQueueFilter('error')">Failed</button>
+            </div>
+        </div>
+
         <div id="queueList" class="queue-list">
             <div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>
         </div>
@@ -841,6 +948,8 @@
     let downloadsHidden = localStorage.getItem('daewo_downloads_hidden') === 'true';
     let latestActiveCount = 0;
     let latestTotalCount = 0;
+    let lastJobs = [];
+    let queueFilter = 'all';
     const autoSavedIds = new Set();
 
     // Deter casual inspection shortcuts while preserving normal input editing & paste
@@ -1321,6 +1430,29 @@
             .replace(/"/g, '&quot;');
     }
 
+    function setQueueFilter(filter) {
+        queueFilter = filter;
+        document.querySelectorAll('#queueFilterPills .filter-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.filter === filter);
+        });
+        renderJobs(lastJobs);
+    }
+
+    function onQueueFilterChange() {
+        const input = document.getElementById('queueSearchInput');
+        const clearBtn = document.getElementById('queueSearchClear');
+        clearBtn.style.display = input.value ? 'block' : 'none';
+        renderJobs(lastJobs);
+    }
+
+    function clearQueueSearch() {
+        const input = document.getElementById('queueSearchInput');
+        input.value = '';
+        document.getElementById('queueSearchClear').style.display = 'none';
+        renderJobs(lastJobs);
+        input.focus();
+    }
+
     function renderJobs(jobs) {
         const list = document.getElementById('queueList');
         const countEl = document.getElementById('queueCount');
@@ -1330,15 +1462,10 @@
         countEl.textContent = jobs.length ? `(${latestActiveCount} active / ${jobs.length} total)` : '';
         updateDownloadsToggleUI();
 
-        if (!jobs.length) {
-            list.innerHTML = '<div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>';
-            return;
-        }
-
+        // Trigger auto-save on any newly completed job regardless of active search/filter
         const autoSave = document.getElementById('autoSaveToggle').checked;
         let autoSaveDelay = 0;
-
-        list.innerHTML = jobs.map(job => {
+        jobs.forEach(job => {
             if (!initializedPoll && job.status === 'completed') {
                 autoSavedIds.add(job.id);
             } else if (job.status === 'completed' && !autoSavedIds.has(job.id)) {
@@ -1349,17 +1476,55 @@
                     autoSaveDelay += 250;
                 }
             }
+        });
+        initializedPoll = true;
 
-            const statsParts = [];
+        if (!jobs.length) {
+            list.innerHTML = '<div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>';
+            return;
+        }
+
+        const query = (document.getElementById('queueSearchInput')?.value || '').trim().toLowerCase();
+        const filteredJobs = jobs.filter(job => {
+            if (queueFilter === 'completed' && job.status !== 'completed') return false;
+            if (queueFilter === 'pending' && !['queued', 'downloading', 'processing'].includes(job.status)) return false;
+            if (queueFilter === 'error' && job.status !== 'error') return false;
+
+            if (query) {
+                const haystack = `${job.title || ''} ${job.quality_label || ''} ${job.type || ''} ${job.status || ''}`.toLowerCase();
+                if (!haystack.includes(query)) return false;
+            }
+            return true;
+        });
+
+        if (!filteredJobs.length) {
+            list.innerHTML = '<div class="empty-state">No matching downloads found. Try clearing your search or switching filters.</div>';
+            return;
+        }
+
+        list.innerHTML = filteredJobs.map(job => {
+            let badgeHtml = escapeHtml(job.status);
             if (job.status === 'downloading') {
+                badgeHtml = `<span class="spinner"></span> Downloading`;
+            } else if (job.status === 'processing') {
+                const isMerging = (job.phase || '').toLowerCase().includes('merg');
+                badgeHtml = `<span class="spinner"></span> ${isMerging ? 'Merging...' : 'Converting...'}`;
+            }
+
+            let footerStatusHtml = '';
+            if (job.status === 'downloading') {
+                const statsParts = [];
                 if (!job.indeterminate) statsParts.push(`${job.percent}%`);
                 if (job.downloaded && job.total) statsParts.push(`${job.downloaded} / ${job.total}`);
                 if (job.speed) statsParts.push(job.speed);
                 if (job.eta) statsParts.push(`ETA ${job.eta}`);
+                footerStatusHtml = escapeHtml(statsParts.join(' • '));
+            } else if (job.status === 'processing') {
+                footerStatusHtml = `<span class="status-converting-text"><span class="spinner"></span> ${escapeHtml(job.phase || 'Converting file...')}</span>`;
             } else if (job.status === 'error') {
-                statsParts.push(job.error || 'Download failed');
+                footerStatusHtml = escapeHtml(job.error || 'Download failed');
             } else {
-                statsParts.push(job.phase);
+                footerStatusHtml = escapeHtml(job.phase);
             }
 
             const width = job.status === 'completed' ? 100 : (job.percent || 0);
@@ -1376,7 +1541,7 @@
                                 ${job.trimmed ? `<span class="tag">Trim ${escapeHtml(job.trim_range)}</span>` : ''}
                             </div>
                         </div>
-                        <span class="badge badge-${job.status}">${escapeHtml(job.status)}</span>
+                        <span class="badge badge-${job.status}">${badgeHtml}</span>
                     </div>
 
                     <div class="progress-track">
@@ -1385,7 +1550,7 @@
 
                     <div class="job-footer">
                         <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                            ${escapeHtml(statsParts.join(' • '))}
+                            ${footerStatusHtml}
                         </span>
                         <div class="job-actions">
                             ${job.status === 'completed' ? `<a class="btn-save" href="/file/${job.id}">Save</a>` : ''}
@@ -1395,8 +1560,6 @@
                 </div>
             `;
         }).join('');
-
-        initializedPoll = true;
     }
 
     async function pollJobs() {
@@ -1405,7 +1568,8 @@
             const res = await fetch('/jobs');
             if (res.ok) {
                 const data = await res.json();
-                renderJobs(data.jobs || []);
+                lastJobs = data.jobs || [];
+                renderJobs(lastJobs);
             }
         } catch {}
     }
