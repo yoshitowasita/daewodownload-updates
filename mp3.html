@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Daewodownload">
     <title>Daewodownload Studio</title>
     <style>
         :root {
@@ -72,7 +74,7 @@
         }
 
         @media (max-width: 860px) {
-            body { min-height: 100vh; }
+            body { min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
         }
 
         .topbar {
@@ -82,9 +84,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
+            gap: 12px;
             flex-shrink: 0;
             z-index: 10;
+            flex-wrap: wrap;
         }
 
         .brand {
@@ -123,7 +126,7 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
@@ -145,7 +148,7 @@
             background: var(--surface-subtle);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 8px;
             font-size: 13px;
             font-weight: 500;
@@ -155,12 +158,13 @@
 
         .btn-icon:hover { border-color: var(--muted); }
         .btn-icon.has-active { border-color: var(--info); color: var(--info); }
+        .btn-icon.lan-on { border-color: var(--success); color: var(--success); }
 
         .btn-quit {
             background: transparent;
             border: 1px solid var(--border);
             color: var(--muted);
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 8px;
             font-size: 13px;
             font-weight: 500;
@@ -178,7 +182,7 @@
             width: 100%;
             max-width: 1120px;
             margin: 0 auto;
-            padding: 22px 20px;
+            padding: 20px;
             display: grid;
             grid-template-columns: 1.05fr 1fr;
             gap: 24px;
@@ -198,7 +202,8 @@
         }
 
         @media (max-width: 860px) {
-            .workspace { grid-template-columns: 1fr; }
+            .topbar { padding: 12px 16px; }
+            .workspace { grid-template-columns: 1fr; padding: 14px; gap: 16px; }
         }
 
         .workspace.downloads-hidden .downloads-card { display: none; }
@@ -207,7 +212,7 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 22px 24px;
+            padding: 20px 22px;
             box-shadow: var(--shadow);
         }
 
@@ -251,12 +256,34 @@
 
         .url-row { display: flex; gap: 8px; }
 
+        .auto-fetch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+
+        .compact-select {
+            width: auto !important;
+            min-width: 140px;
+            padding: 5px 10px !important;
+            font-size: 13px !important;
+            font-weight: 600;
+            border-radius: 7px !important;
+        }
+
         input[type="text"], select {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid var(--border);
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 15px;
             color: var(--text);
             background: var(--surface);
             outline: none;
@@ -548,7 +575,7 @@
         }
         .btn-remove:hover { background: var(--surface-subtle); color: var(--text); }
 
-        /* Startup Gate Overlay (Offline / Checking / Product Key Activation) */
+        /* Modals & Startup Gate Overlay */
         .gate-overlay {
             position: fixed;
             inset: 0;
@@ -560,13 +587,24 @@
             z-index: 100;
         }
 
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 90;
+        }
+
         .gate-card {
             width: 100%;
-            max-width: 450px;
+            max-width: 460px;
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 28px;
+            padding: 26px;
             box-shadow: var(--shadow);
         }
 
@@ -581,6 +619,31 @@
             font-weight: 600;
             color: var(--muted);
             margin-bottom: 16px;
+        }
+
+        .lan-url-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin: 10px 0 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .steps-list {
+            font-size: 13px;
+            color: var(--muted);
+            padding-left: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
     </style>
 </head>
@@ -620,12 +683,52 @@
     </div>
 </div>
 
+<!-- iPhone / iPad Companion Modal -->
+<div id="iosModal" class="modal-backdrop" onclick="if(event.target===this) closeIosModal()">
+    <div class="gate-card">
+        <div class="card-header" style="margin-bottom: 10px;">
+            <span class="brand" style="font-size: 16px;">
+                <span class="brand-dot"></span>
+                <span>iPhone &amp; iPad Companion Mode</span>
+            </span>
+            <button class="btn-remove" onclick="closeIosModal()">&times;</button>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+            Apple blocks standalone background video engines on iOS, so your iPhone connects directly to this licensed PC over your local Wi-Fi and saves MP3/MP4 files straight to your iPhone's <strong>Files</strong> app.
+        </p>
+
+        <div id="lanEnabledPanel" style="display: none;">
+            <div class="field-label"><span>Open this link in iPhone Safari</span></div>
+            <div class="lan-url-box">
+                <span id="lanUrlText">http://192.168.1.x:5000</span>
+                <button type="button" class="btn-icon" id="copyLanBtn" onclick="copyLanUrl()">Copy</button>
+            </div>
+            <ol class="steps-list">
+                <li>Connect your iPhone or iPad to the <strong>same Wi-Fi</strong> as this PC.</li>
+                <li>Open <strong>Safari</strong> on your iPhone and enter the address above.</li>
+                <li>Tap <strong>Share &rarr; Add to Home Screen</strong> to install it like a native iOS app.</li>
+            </ol>
+            <button id="disableLanBtn" class="btn-quit" style="width: 100%;" onclick="toggleLan(false)">Disable Wi-Fi Access (Local PC Only)</button>
+        </div>
+
+        <div id="lanDisabledPanel">
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+                Wi-Fi access is currently <strong>OFF</strong> (this app only accepts connections from this computer). Enable it below to connect from your iPhone or iPad.
+            </p>
+            <button id="enableLanBtn" class="btn btn-primary" onclick="toggleLan(true)">Enable iPhone / Wi-Fi Access</button>
+        </div>
+
+        <div id="lanFeedback" class="feedback muted"></div>
+    </div>
+</div>
+
 <header class="topbar">
     <div class="brand">
         <span class="brand-dot"></span>
         <span>Daewodownload</span>
         <button id="enginePill" class="engine-pill" onclick="updateEngine()" title="Click to check for yt-dlp & UI updates">
-            v1.0.0
+            v1.1.0
         </button>
     </div>
     <div class="topbar-actions">
@@ -633,6 +736,9 @@
             <input type="checkbox" id="autoSaveToggle" checked />
             Auto-save when ready
         </label>
+        <button id="iosBtn" class="btn-icon" onclick="openIosModal()" title="Use Daewodownload on your iPhone or iPad">
+            iPhone / LAN
+        </button>
         <button id="toggleDownloadsBtn" class="btn-icon" onclick="toggleDownloads()" title="Show or hide downloads panel">
             Hide Downloads
         </button>
@@ -654,6 +760,17 @@
         <div class="url-row">
             <input type="text" id="videoUrl" placeholder="Paste YouTube or video URL..." autocomplete="off" />
             <button id="fetchBtn" class="btn btn-dark" onclick="fetchQualities()">Fetch</button>
+        </div>
+
+        <div class="auto-fetch-row">
+            <label class="toggle-label" style="margin-right: 0; font-weight: 500; color: var(--text);">
+                <input type="checkbox" id="autoFetchDownloadToggle" onchange="saveAutoFetchPrefs()" />
+                Auto-download after fetch
+            </label>
+            <select id="autoFetchModeSelect" class="compact-select" onchange="saveAutoFetchPrefs()" title="Format to auto-download after fetching">
+                <option value="audio">Audio (MP3)</option>
+                <option value="video">Video (MP4)</option>
+            </select>
         </div>
 
         <div id="feedback" class="feedback muted">Paste a link and click Fetch. Up to 3 downloads run simultaneously.</div>
@@ -716,8 +833,11 @@
 <script>
     let currentMedia = null;
     let activeMode = 'video';
+    let latestFetchId = 0;
     let initializedPoll = false;
     let isVerified = false;
+    let lanEnabled = false;
+    let lanUrl = '';
     let downloadsHidden = localStorage.getItem('daewo_downloads_hidden') === 'true';
     let latestActiveCount = 0;
     let latestTotalCount = 0;
@@ -754,6 +874,59 @@
         else applyTheme('light');
     })();
 
+    // --- iPhone / LAN Modal ---
+    function updateLanUI() {
+        const iosBtn = document.getElementById('iosBtn');
+        iosBtn.classList.toggle('lan-on', lanEnabled);
+        iosBtn.textContent = lanEnabled ? 'iPhone / LAN: ON' : 'iPhone / LAN';
+        document.getElementById('lanEnabledPanel').style.display = lanEnabled ? 'block' : 'none';
+        document.getElementById('lanDisabledPanel').style.display = lanEnabled ? 'none' : 'block';
+        if (lanUrl) document.getElementById('lanUrlText').textContent = lanUrl;
+    }
+
+    function openIosModal() {
+        updateLanUI();
+        document.getElementById('lanFeedback').textContent = '';
+        document.getElementById('iosModal').style.display = 'flex';
+    }
+
+    function closeIosModal() {
+        document.getElementById('iosModal').style.display = 'none';
+    }
+
+    function copyLanUrl() {
+        navigator.clipboard?.writeText(lanUrl);
+        const btn = document.getElementById('copyLanBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    }
+
+    async function toggleLan(enable) {
+        const fb = document.getElementById('lanFeedback');
+        fb.textContent = enable ? 'Enabling Wi-Fi access and restarting local service...' : 'Disabling Wi-Fi access...';
+        fb.className = 'feedback muted';
+        try {
+            const res = await fetch('/lan/toggle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled: enable })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                lanEnabled = data.lan_enabled;
+                lanUrl = data.lan_url;
+                setTimeout(() => {
+                    updateLanUI();
+                    fb.textContent = enable ? 'Wi-Fi access enabled! Allow firewall access if Windows asks.' : 'Wi-Fi access disabled.';
+                    fb.className = 'feedback ok';
+                    pollSessionStatus();
+                }, 1400);
+            }
+        } catch {
+            fb.textContent = 'Restarting service...';
+        }
+    }
+
     // --- Startup Gate & Online License Check ---
     async function pollSessionStatus() {
         try {
@@ -766,6 +939,10 @@
                 return;
             }
 
+            lanEnabled = Boolean(data.lan_enabled);
+            lanUrl = data.lan_url || '';
+            updateLanUI();
+
             const overlay = document.getElementById('gateOverlay');
             const titleEl = document.getElementById('gateTitle');
             const msgEl = document.getElementById('gateMessage');
@@ -775,7 +952,7 @@
             const gateFb = document.getElementById('gateFeedback');
 
             if (data.device_id) {
-                pillEl.textContent = `This PC ID: ${data.device_id}`;
+                pillEl.textContent = `Device ID: ${data.device_id}`;
                 pillEl.style.display = 'inline-block';
             }
 
@@ -804,7 +981,7 @@
                 gateFb.textContent = '';
             } else {
                 titleEl.textContent = 'Product Key Activation';
-                msgEl.textContent = 'Each Product Key is locked to 1 Windows PC. Enter your key below to unlock.';
+                msgEl.textContent = 'Each Product Key is locked to 1 computer. Enter your key below to unlock.';
                 offlineBox.style.display = 'none';
                 formBox.style.display = 'block';
                 if (data.saved_key && !document.getElementById('productKeyInput').value) {
@@ -896,7 +1073,7 @@
         if (!isVerified) return;
         const pill = document.getElementById('enginePill');
         pill.textContent = 'Checking updates...';
-        setFeedback('Checking GitHub for UI updates and updating yt-dlp.exe...', 'muted');
+        setFeedback('Checking GitHub for UI updates and updating yt-dlp...', 'muted');
         try {
             await fetch('/engine/update', { method: 'POST' });
             setTimeout(async () => {
@@ -961,6 +1138,23 @@
         document.getElementById('endTime').value = currentMedia.duration_string || '00:00';
     }
 
+    function saveAutoFetchPrefs() {
+        const enabled = document.getElementById('autoFetchDownloadToggle').checked;
+        const mode = document.getElementById('autoFetchModeSelect').value || 'audio';
+        localStorage.setItem('daewo_auto_fetch_enabled', String(enabled));
+        localStorage.setItem('daewo_auto_fetch_mode', mode);
+        if (enabled && currentMedia) {
+            setMode(mode);
+        }
+    }
+
+    (function initAutoFetchPrefs() {
+        const savedEnabled = localStorage.getItem('daewo_auto_fetch_enabled') === 'true';
+        const savedMode = localStorage.getItem('daewo_auto_fetch_mode') || 'audio';
+        document.getElementById('autoFetchDownloadToggle').checked = savedEnabled;
+        document.getElementById('autoFetchModeSelect').value = (savedMode === 'video') ? 'video' : 'audio';
+    })();
+
     async function fetchQualities() {
         if (!isVerified) return;
         const urlInput = document.getElementById('videoUrl');
@@ -973,6 +1167,16 @@
             return;
         }
 
+        // Immediately hide any previously fetched media while loading the new URL
+        const fetchId = ++latestFetchId;
+        currentMedia = null;
+        mediaPanel.style.display = 'none';
+        document.getElementById('mediaThumb').src = '';
+        document.getElementById('mediaTitle').textContent = '';
+        document.getElementById('mediaDuration').textContent = '';
+        document.getElementById('videoSelect').innerHTML = '';
+        document.getElementById('audioSelect').innerHTML = '';
+
         fetchBtn.disabled = true;
         fetchBtn.textContent = 'Fetching...';
         setFeedback('Loading available formats...', 'muted');
@@ -984,6 +1188,8 @@
                 body: JSON.stringify({ url })
             });
             const data = await res.json();
+
+            if (fetchId !== latestFetchId) return;
 
             if (!res.ok) {
                 if (data.locked) { pollSessionStatus(); return; }
@@ -1021,12 +1227,24 @@
             });
 
             mediaPanel.style.display = 'block';
-            setFeedback('Ready! Choose a format and add it to the queue.', 'ok');
+
+            const autoDownload = document.getElementById('autoFetchDownloadToggle').checked;
+            if (autoDownload) {
+                const chosenMode = document.getElementById('autoFetchModeSelect').value || 'audio';
+                setMode(chosenMode);
+                await addToQueue();
+            } else {
+                setFeedback('Ready! Choose a format and add it to the queue.', 'ok');
+            }
         } catch {
-            setFeedback('Cannot reach local server. Is the app still running?', 'error');
+            if (fetchId === latestFetchId) {
+                setFeedback('Cannot reach local server. Is the app still running?', 'error');
+            }
         } finally {
-            fetchBtn.disabled = false;
-            fetchBtn.textContent = 'Fetch';
+            if (fetchId === latestFetchId) {
+                fetchBtn.disabled = false;
+                fetchBtn.textContent = 'Fetch';
+            }
         }
     }
 
