@@ -1,1606 +1,759 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Daewodownload">
-    <title>Daewodownload Studio</title>
-    <style>
-        :root {
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --surface-subtle: #f1f5f9;
-            --border: #e2e8f0;
-            --text: #0f172a;
-            --muted: #64748b;
-            --primary: #e11d48;
-            --primary-hover: #be123c;
-            --accent: #0f172a;
-            --accent-hover: #1e293b;
-            --accent-text: #ffffff;
-            --success: #16a34a;
-            --success-bg: #dcfce7;
-            --info: #2563eb;
-            --info-bg: #dbeafe;
-            --warn: #d97706;
-            --warn-bg: #fef3c7;
-            --danger: #dc2626;
-            --danger-bg: #fee2e2;
-            --shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-            --radius: 12px;
-        }
-
-        [data-theme="dark"] {
-            --bg: #0b0f19;
-            --surface: #131a29;
-            --surface-subtle: #1b2436;
-            --border: #263147;
-            --text: #f1f5f9;
-            --muted: #94a3b8;
-            --primary: #f43f5e;
-            --primary-hover: #e11d48;
-            --accent: #f1f5f9;
-            --accent-hover: #e2e8f0;
-            --accent-text: #0f172a;
-            --success: #4ade80;
-            --success-bg: rgba(74, 222, 128, 0.14);
-            --info: #60a5fa;
-            --info-bg: rgba(96, 165, 250, 0.14);
-            --warn: #fbbf24;
-            --warn-bg: rgba(251, 191, 36, 0.14);
-            --danger: #f87171;
-            --danger-bg: rgba(248, 113, 113, 0.14);
-            --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        @media (min-width: 861px) {
-            body {
-                height: 100vh;
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
-            }
-        }
-
-        @media (max-width: 860px) {
-            body { min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
-        }
-
-        .topbar {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 24px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-shrink: 0;
-            z-index: 10;
-            flex-wrap: wrap;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 18px;
-            letter-spacing: -0.02em;
-        }
-
-        .brand-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--primary);
-        }
-
-        .engine-pill {
-            font-size: 11.5px;
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .engine-pill:hover {
-            border-color: var(--info);
-            color: var(--info);
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .toggle-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            color: var(--muted);
-            cursor: pointer;
-            user-select: none;
-            margin-right: 4px;
-        }
-
-        .btn-icon {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 6px 11px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .btn-icon:hover { border-color: var(--muted); }
-        .btn-icon.has-active { border-color: var(--info); color: var(--info); }
-        .btn-icon.lan-on { border-color: var(--success); color: var(--success); }
-
-        .btn-quit {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 6px 11px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .btn-quit:hover {
-            border-color: var(--danger);
-            color: var(--danger);
-            background: var(--danger-bg);
-        }
-
-        .workspace {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 20px;
-            display: grid;
-            grid-template-columns: 1.05fr 1fr;
-            gap: 24px;
-        }
-
-        @media (min-width: 861px) {
-            .workspace {
-                flex: 1;
-                min-height: 0;
-                align-items: stretch;
-            }
-            .workspace.downloads-hidden {
-                grid-template-columns: minmax(0, 560px);
-                justify-content: center;
-                align-items: start;
-            }
-        }
-
-        @media (max-width: 860px) {
-            .topbar { padding: 12px 16px; }
-            .workspace { grid-template-columns: 1fr; padding: 14px; gap: 16px; }
-        }
-
-        .workspace.downloads-hidden .downloads-card { display: none; }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 20px 22px;
-            box-shadow: var(--shadow);
-        }
-
-        .config-card {
-            align-self: start;
-            max-height: 100%;
-            overflow-y: auto;
-        }
-
-        .downloads-card {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        @media (min-width: 861px) {
-            .downloads-card { height: 100%; }
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 16px;
-            flex-shrink: 0;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .card-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text);
-        }
-
-        .url-row { display: flex; gap: 8px; }
-
-        .auto-fetch-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 10px;
-            padding: 8px 12px;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            flex-wrap: wrap;
-        }
-
-        .compact-select {
-            width: auto !important;
-            min-width: 140px;
-            padding: 5px 10px !important;
-            font-size: 13px !important;
-            font-weight: 600;
-            border-radius: 7px !important;
-        }
-
-        input[type="text"], select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 15px;
-            color: var(--text);
-            background: var(--surface);
-            outline: none;
-            transition: border-color 0.15s;
-        }
-
-        input[type="text"]:focus, select:focus { border-color: var(--text); }
-
-        .btn {
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-            white-space: nowrap;
-        }
-
-        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .btn-dark { background: var(--accent); color: var(--accent-text); }
-        .btn-dark:hover:not(:disabled) { background: var(--accent-hover); }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            width: 100%;
-            padding: 12px;
-            font-size: 15px;
-        }
-        .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-
-        .btn-ghost {
-            background: transparent;
-            color: var(--muted);
-            padding: 4px 8px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-        .btn-ghost:hover { color: var(--text); background: var(--surface-subtle); }
-
-        .feedback { margin-top: 12px; font-size: 13px; min-height: 18px; }
-        .feedback.error { color: var(--danger); }
-        .feedback.ok { color: var(--success); }
-        .feedback.muted { color: var(--muted); }
-
-        .media-panel {
-            display: none;
-            margin-top: 18px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border);
-        }
-
-        .media-preview {
-            display: flex;
-            gap: 14px;
-            align-items: center;
-            margin-bottom: 16px;
-            background: var(--surface-subtle);
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .media-thumb {
-            width: 104px;
-            height: 60px;
-            object-fit: cover;
-            border-radius: 6px;
-            background: var(--border);
-            flex-shrink: 0;
-        }
-
-        .media-meta { min-width: 0; flex: 1; }
-
-        .media-title {
-            font-size: 14px;
-            font-weight: 600;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .media-duration { font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-        .tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            background: var(--surface-subtle);
-            padding: 4px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-        }
-
-        .tab-btn {
-            border: none;
-            background: transparent;
-            padding: 8px;
-            border-radius: 7px;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--muted);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .tab-btn.active {
-            background: var(--surface);
-            color: var(--text);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-        }
-
-        .field { margin-bottom: 14px; }
-
-        .field-label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 6px;
-        }
-
-        .trim-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .trim-grid input {
-            text-align: center;
-            font-variant-numeric: tabular-nums;
-            font-weight: 600;
-        }
-
-        .queue-list {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding-right: 4px;
-            scrollbar-width: thin;
-            scrollbar-color: var(--border) transparent;
-        }
-
-        @media (max-width: 860px) {
-            .queue-list { max-height: 380px; }
-        }
-
-        .queue-list::-webkit-scrollbar,
-        .config-card::-webkit-scrollbar { width: 6px; }
-        .queue-list::-webkit-scrollbar-track,
-        .config-card::-webkit-scrollbar-track { background: transparent; }
-        .queue-list::-webkit-scrollbar-thumb,
-        .config-card::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-
-        .empty-state {
-            text-align: center;
-            padding: 44px 16px;
-            color: var(--muted);
-            font-size: 14px;
-            border: 1px dashed var(--border);
-            border-radius: 10px;
-        }
-
-        .job-card {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            background: var(--surface);
-            flex-shrink: 0;
-        }
-
-        .job-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
-
-        .job-title {
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text);
-            display: -webkit-box;
-            -webkit-line-clamp: 1;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .job-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-
-        .tag {
-            font-size: 11px;
-            font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 999px;
-            background: var(--surface-subtle);
-            color: var(--muted);
-        }
-
-        .queue-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            margin-bottom: 12px;
-            flex-shrink: 0;
-        }
-
-        .search-input-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .search-input-wrap input {
-            padding: 8px 30px 8px 11px;
-            font-size: 13px;
-            border-radius: 8px;
-        }
-
-        .search-clear-btn {
-            position: absolute;
-            right: 6px;
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            font-size: 15px;
-            line-height: 1;
-            padding: 3px 6px;
-            border-radius: 5px;
-            cursor: pointer;
-            display: none;
-        }
-
-        .search-clear-btn:hover {
-            color: var(--text);
-            background: var(--surface-subtle);
-        }
-
-        .filter-pills {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .filter-pill {
-            border: 1px solid var(--border);
-            background: var(--surface-subtle);
-            color: var(--muted);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .filter-pill:hover {
-            color: var(--text);
-            border-color: var(--muted);
-        }
-
-        .filter-pill.active {
-            background: var(--accent);
-            color: var(--accent-text);
-            border-color: var(--accent);
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 999px;
-            flex-shrink: 0;
-            text-transform: capitalize;
-        }
-
-        .spinner {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border: 2px solid currentColor;
-            border-right-color: transparent;
-            border-radius: 50%;
-            animation: spin 0.75s linear infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .status-converting-text {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--warn);
-            font-weight: 600;
-        }
-        .badge-queued { background: var(--surface-subtle); color: var(--muted); }
-        .badge-downloading { background: var(--info-bg); color: var(--info); }
-        .badge-processing { background: var(--warn-bg); color: var(--warn); }
-        .badge-completed { background: var(--success-bg); color: var(--success); }
-        .badge-error { background: var(--danger-bg); color: var(--danger); }
-
-        .progress-track {
-            width: 100%;
-            height: 7px;
-            background: var(--surface-subtle);
-            border-radius: 999px;
-            overflow: hidden;
-            margin: 10px 0 8px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--info);
-            border-radius: 999px;
-            transition: width 0.25s ease;
-        }
-
-        .progress-fill.completed { background: var(--success); }
-        .progress-fill.error { background: var(--danger); }
-        .progress-fill.processing { background: var(--warn); }
-
-        .progress-fill.indeterminate {
-            width: 40% !important;
-            animation: slide 1.1s infinite ease-in-out;
-        }
-
-        @keyframes slide {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(260%); }
-        }
-
-        .job-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: var(--muted);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .job-actions { display: flex; gap: 6px; align-items: center; }
-
-        .btn-save {
-            background: var(--success);
-            color: #fff;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .btn-save:hover { filter: brightness(0.92); }
-
-        .btn-remove {
-            background: transparent;
-            border: none;
-            color: var(--muted);
-            font-size: 16px;
-            line-height: 1;
-            padding: 2px 6px;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        .btn-remove:hover { background: var(--surface-subtle); color: var(--text); }
-
-        /* Modals & Startup Gate Overlay */
-        .gate-overlay {
-            position: fixed;
-            inset: 0;
-            background: var(--bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 90;
-        }
-
-        .gate-card {
-            width: 100%;
-            max-width: 460px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 26px;
-            box-shadow: var(--shadow);
-        }
-
-        .device-pill {
-            display: inline-block;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--muted);
-            margin-bottom: 16px;
-        }
-
-        .lan-url-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: var(--surface-subtle);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px 12px;
-            margin: 10px 0 14px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .steps-list {
-            font-size: 13px;
-            color: var(--muted);
-            padding-left: 18px;
-            margin-bottom: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daewodownload">
+<title>Daewodownload Studio</title>
+<style>:root{--bg:#f8fafc;--surface:#ffffff;--surface-subtle:#f1f5f9;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--primary:#e11d48;--primary-hover:#be123c;--accent:#0f172a;--accent-hover:#1e293b;--accent-text:#ffffff;--success:#16a34a;--success-bg:#dcfce7;--info:#2563eb;--info-bg:#dbeafe;--warn:#d97706;--warn-bg:#fef3c7;--danger:#dc2626;--danger-bg:#fee2e2;--shadow:0 1px 3px rgba(15,23,42,0.04);--radius:12px;}[data-theme="dark"]{--bg:#0b0f19;--surface:#131a29;--surface-subtle:#1b2436;--border:#263147;--text:#f1f5f9;--muted:#94a3b8;--primary:#f43f5e;--primary-hover:#e11d48;--accent:#f1f5f9;--accent-hover:#e2e8f0;--accent-text:#0f172a;--success:#4ade80;--success-bg:rgba(74,222,128,0.14);--info:#60a5fa;--info-bg:rgba(96,165,250,0.14);--warn:#fbbf24;--warn-bg:rgba(251,191,36,0.14);--danger:#f87171;--danger-bg:rgba(248,113,113,0.14);--shadow:0 2px 8px rgba(0,0,0,0.35);}*{box-sizing:border-box;margin:0;padding:0;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;transition:background-color 0.2s ease,color 0.2s ease;}@media (min-width:861px){body{height:100vh;display:flex;flex-direction:column;overflow:hidden;}}@media (max-width:860px){body{min-height:100vh;padding-bottom:env(safe-area-inset-bottom);}}.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;z-index:10;flex-wrap:wrap;}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-0.02em;}.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);}.engine-pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-subtle);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s;}.engine-pill:hover{border-color:var(--info);color:var(--info);}.topbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}.toggle-label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none;margin-right:4px;}.btn-icon{display:inline-flex;align-items:center;gap:6px;background:var(--surface-subtle);border:1px solid var(--border);color:var(--text);padding:6px 11px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;}.btn-icon:hover{border-color:var(--muted);}.btn-icon.has-active{border-color:var(--info);color:var(--info);}.btn-icon.lan-on{border-color:var(--success);color:var(--success);}.btn-quit{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;}.btn-quit:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-bg);}.workspace{width:100%;max-width:1120px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1.05fr 1fr;gap:24px;}@media (min-width:861px){.workspace{flex:1;min-height:0;align-items:stretch;}.workspace.downloads-hidden{grid-template-columns:minmax(0,560px);justify-content:center;align-items:start;}}@media (max-width:860px){.topbar{padding:12px 16px;}.workspace{grid-template-columns:1fr;padding:14px;gap:16px;}}.workspace.downloads-hidden .downloads-card{display:none;}.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);}.config-card{align-self:start;max-height:100%;overflow-y:auto;}.downloads-card{display:flex;flex-direction:column;min-height:0;overflow:hidden;}@media (min-width:861px){.downloads-card{height:100%;}}.card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-shrink:0;}.header-actions{display:flex;align-items:center;gap:4px;}.card-title{font-size:15px;font-weight:600;color:var(--text);}.url-row{display:flex;gap:8px;}.auto-fetch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 12px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:8px;flex-wrap:wrap;}.compact-select{width:auto !important;min-width:140px;padding:5px 10px !important;font-size:13px !important;font-weight:600;border-radius:7px !important;}input[type="text"],select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;color:var(--text);background:var(--surface);outline:none;transition:border-color 0.15s;}input[type="text"]:focus,select:focus{border-color:var(--text);}.btn{border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.15s;white-space:nowrap;}.btn:disabled{opacity:0.55;cursor:not-allowed;}.btn-dark{background:var(--accent);color:var(--accent-text);}.btn-dark:hover:not(:disabled){background:var(--accent-hover);}.btn-primary{background:var(--primary);color:#fff;width:100%;padding:12px;font-size:15px;}.btn-primary:hover:not(:disabled){background:var(--primary-hover);}.btn-ghost{background:transparent;color:var(--muted);padding:4px 8px;font-size:12px;font-weight:500;}.btn-ghost:hover{color:var(--text);background:var(--surface-subtle);}.feedback{margin-top:12px;font-size:13px;min-height:18px;}.feedback.error{color:var(--danger);}.feedback.ok{color:var(--success);}.feedback.muted{color:var(--muted);}.media-panel{display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--border);}.media-preview{display:flex;gap:14px;align-items:center;margin-bottom:16px;background:var(--surface-subtle);padding:10px;border-radius:10px;border:1px solid var(--border);}.media-thumb{width:104px;height:60px;object-fit:cover;border-radius:6px;background:var(--border);flex-shrink:0;}.media-meta{min-width:0;flex:1;}.media-title{font-size:14px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}.media-duration{font-size:12px;color:var(--muted);margin-top:2px;}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-subtle);padding:4px;border-radius:10px;margin-bottom:14px;}.tab-btn{border:none;background:transparent;padding:8px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.15s;}.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,0.12);}.field{margin-bottom:14px;}.field-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;}.trim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.trim-grid input{text-align:center;font-variant-numeric:tabular-nums;font-weight:600;}.queue-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}@media (max-width:860px){.queue-list{max-height:380px;}}.queue-list::-webkit-scrollbar,.config-card::-webkit-scrollbar{width:6px;}.queue-list::-webkit-scrollbar-track,.config-card::-webkit-scrollbar-track{background:transparent;}.queue-list::-webkit-scrollbar-thumb,.config-card::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px;}.empty-state{text-align:center;padding:44px 16px;color:var(--muted);font-size:14px;border:1px dashed var(--border);border-radius:10px;}.job-card{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface);flex-shrink:0;}.job-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}.job-title{font-size:13.5px;font-weight:600;color:var(--text);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}.job-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--surface-subtle);color:var(--muted);}.queue-controls{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;flex-shrink:0;}.search-input-wrap{position:relative;display:flex;align-items:center;}.search-input-wrap input{padding:8px 30px 8px 11px;font-size:13px;border-radius:8px;}.search-clear-btn{position:absolute;right:6px;background:transparent;border:none;color:var(--muted);font-size:15px;line-height:1;padding:3px 6px;border-radius:5px;cursor:pointer;display:none;}.search-clear-btn:hover{color:var(--text);background:var(--surface-subtle);}.filter-pills{display:flex;gap:6px;flex-wrap:wrap;}.filter-pill{border:1px solid var(--border);background:var(--surface-subtle);color:var(--muted);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;}.filter-pill:hover{color:var(--text);border-color:var(--muted);}.filter-pill.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent);}.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;flex-shrink:0;text-transform:capitalize;}.spinner{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin 0.75s linear infinite;flex-shrink:0;}@keyframes spin{to{transform:rotate(360deg);}}.status-converting-text{display:inline-flex;align-items:center;gap:6px;color:var(--warn);font-weight:600;}.badge-queued{background:var(--surface-subtle);color:var(--muted);}.badge-downloading{background:var(--info-bg);color:var(--info);}.badge-processing{background:var(--warn-bg);color:var(--warn);}.badge-completed{background:var(--success-bg);color:var(--success);}.badge-error{background:var(--danger-bg);color:var(--danger);}.progress-track{width:100%;height:7px;background:var(--surface-subtle);border-radius:999px;overflow:hidden;margin:10px 0 8px;}.progress-fill{height:100%;background:var(--info);border-radius:999px;transition:width 0.25s ease;}.progress-fill.completed{background:var(--success);}.progress-fill.error{background:var(--danger);}.progress-fill.processing{background:var(--warn);}.progress-fill.indeterminate{width:40% !important;animation:slide 1.1s infinite ease-in-out;}@keyframes slide{0%{transform:translateX(-100%);}100%{transform:translateX(260%);}}.job-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}.job-actions{display:flex;gap:6px;align-items:center;}.btn-save{background:var(--success);color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;}.btn-save:hover{filter:brightness(0.92);}.btn-remove{background:transparent;border:none;color:var(--muted);font-size:16px;line-height:1;padding:2px 6px;border-radius:6px;cursor:pointer;}.btn-remove:hover{background:var(--surface-subtle);color:var(--text);}.gate-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;}.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:90;}.gate-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);}.device-pill{display:inline-block;background:var(--surface-subtle);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:16px;}.lan-url-box{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-subtle);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:10px 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;}.steps-list{font-size:13px;color:var(--muted);padding-left:18px;margin-bottom:16px;display:flex;flex-direction:column;gap:6px;}</style>
 </head>
 <body>
-
-<!-- Startup Gate Overlay -->
 <div id="gateOverlay" class="gate-overlay">
-    <div class="gate-card">
-        <div class="brand" style="margin-bottom: 10px;">
-            <span class="brand-dot"></span>
-            <span id="gateTitle">Daewodownload</span>
-        </div>
-
-        <p id="gateMessage" style="font-size: 13.5px; color: var(--muted); margin-bottom: 14px;">
-            Checking internet connection and license...
-        </p>
-
-        <div id="devicePill" class="device-pill" style="display: none;"></div>
-
-        <!-- Shown when offline -->
-        <div id="offlineActions" style="display: none; gap: 8px;">
-            <button id="retryBtn" class="btn btn-primary" onclick="retryVerification()">Retry Connection</button>
-            <button class="btn-quit" style="width: 100%; margin-top: 8px;" onclick="quitApp()">Quit App</button>
-        </div>
-
-        <!-- Shown when unactivated or key rejected -->
-        <div id="activationForm" style="display: none;">
-            <div class="field">
-                <div class="field-label"><span>Product Key</span></div>
-                <input type="text" id="productKeyInput" placeholder="DWD-XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="font-family: monospace; text-transform: uppercase; letter-spacing: 0.05em;" />
-            </div>
-            <button id="activateBtn" class="btn btn-primary" onclick="submitProductKey()">Activate Product Key</button>
-            <button class="btn-quit" style="width: 100%; margin-top: 8px;" onclick="quitApp()">Quit App</button>
-        </div>
-
-        <div id="gateFeedback" class="feedback muted"></div>
-    </div>
+<div class="gate-card">
+<div class="brand" style="margin-bottom: 10px;">
+<span class="brand-dot"></span>
+<span id="gateTitle">Daewodownload</span>
 </div>
-
-<!-- iPhone / iPad Companion Modal -->
-<div id="iosModal" class="modal-backdrop" onclick="if(event.target===this) closeIosModal()">
-    <div class="gate-card">
-        <div class="card-header" style="margin-bottom: 10px;">
-            <span class="brand" style="font-size: 16px;">
-                <span class="brand-dot"></span>
-                <span>iPhone &amp; iPad Companion Mode</span>
-            </span>
-            <button class="btn-remove" onclick="closeIosModal()">&times;</button>
-        </div>
-
-        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
-            Apple blocks standalone background video engines on iOS, so your iPhone connects directly to this licensed PC over your local Wi-Fi and saves MP3/MP4 files straight to your iPhone's <strong>Files</strong> app.
-        </p>
-
-        <div id="lanEnabledPanel" style="display: none;">
-            <div class="field-label"><span>Open this link in iPhone Safari</span></div>
-            <div class="lan-url-box">
-                <span id="lanUrlText">http://192.168.1.x:5000</span>
-                <button type="button" class="btn-icon" id="copyLanBtn" onclick="copyLanUrl()">Copy</button>
-            </div>
-            <ol class="steps-list">
-                <li>Connect your iPhone or iPad to the <strong>same Wi-Fi</strong> as this PC.</li>
-                <li>Open <strong>Safari</strong> on your iPhone and enter the address above.</li>
-                <li>Tap <strong>Share &rarr; Add to Home Screen</strong> to install it like a native iOS app.</li>
-            </ol>
-            <button id="disableLanBtn" class="btn-quit" style="width: 100%;" onclick="toggleLan(false)">Disable Wi-Fi Access (Local PC Only)</button>
-        </div>
-
-        <div id="lanDisabledPanel">
-            <p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
-                Wi-Fi access is currently <strong>OFF</strong> (this app only accepts connections from this computer). Enable it below to connect from your iPhone or iPad.
-            </p>
-            <button id="enableLanBtn" class="btn btn-primary" onclick="toggleLan(true)">Enable iPhone / Wi-Fi Access</button>
-        </div>
-
-        <div id="lanFeedback" class="feedback muted"></div>
-    </div>
+<p id="gateMessage" style="font-size: 13.5px; color: var(--muted); margin-bottom: 14px;">
+Checking internet connection and license...
+</p>
+<div id="devicePill" class="device-pill" style="display: none;"></div>
+<div id="offlineActions" style="display: none; gap: 8px;">
+<button id="retryBtn" class="btn btn-primary" onclick="_0x356224()">Retry Connection</button>
+<button class="btn-quit" style="width: 100%; margin-top: 8px;" onclick="_0x60ca5a()">Quit App</button>
 </div>
-
+<div id="activationForm" style="display: none;">
+<div class="field">
+<div class="field-label"><span>Product Key</span></div>
+<input type="text" id="productKeyInput" placeholder="DWD-XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="font-family: monospace; text-transform: uppercase; letter-spacing: 0.05em;" />
+</div>
+<button id="activateBtn" class="btn btn-primary" onclick="_0x3b296b()">Activate Product Key</button>
+<button class="btn-quit" style="width: 100%; margin-top: 8px;" onclick="_0x60ca5a()">Quit App</button>
+</div>
+<div id="gateFeedback" class="feedback muted"></div>
+</div>
+</div>
+<div id="iosModal" class="modal-backdrop" onclick="if(event.target===this) _0x845b70()">
+<div class="gate-card">
+<div class="card-header" style="margin-bottom: 10px;">
+<span class="brand" style="font-size: 16px;">
+<span class="brand-dot"></span>
+<span>iPhone &amp; iPad Companion Mode</span>
+</span>
+<button class="btn-remove" onclick="_0x845b70()">&times;</button>
+</div>
+<p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">
+Apple blocks standalone background video engines on iOS, so your iPhone connects directly to this licensed PC over your local Wi-Fi and saves MP3/MP4 files straight to your iPhone's <strong>Files</strong> app.
+</p>
+<div id="lanEnabledPanel" style="display: none;">
+<div class="field-label"><span>Open this link in iPhone Safari</span></div>
+<div class="lan-url-box">
+<span id="lanUrlText">http://192.168.1.x:5000</span>
+<button type="button" class="btn-icon" id="copyLanBtn" onclick="_0x1644fd()">Copy</button>
+</div>
+<ol class="steps-list">
+<li>Connect your iPhone or iPad to the <strong>same Wi-Fi</strong> as this PC.</li>
+<li>Open <strong>Safari</strong> on your iPhone and enter the address above.</li>
+<li>Tap <strong>Share &rarr; Add to Home Screen</strong> to install it like a native iOS app.</li>
+</ol>
+<button id="disableLanBtn" class="btn-quit" style="width: 100%;" onclick="_0x46ca54(false)">Disable Wi-Fi Access (Local PC Only)</button>
+</div>
+<div id="lanDisabledPanel">
+<p style="font-size: 13px; color: var(--muted); margin-bottom: 14px;">
+Wi-Fi access is currently <strong>OFF</strong> (this app only accepts connections from this computer). Enable it below to connect from your iPhone or iPad.
+</p>
+<button id="enableLanBtn" class="btn btn-primary" onclick="_0x46ca54(true)">Enable iPhone / Wi-Fi Access</button>
+</div>
+<div id="lanFeedback" class="feedback muted"></div>
+</div>
+</div>
 <header class="topbar">
-    <div class="brand">
-        <span class="brand-dot"></span>
-        <span>Daewodownload</span>
-        <button id="enginePill" class="engine-pill" onclick="updateEngine()" title="Click to check for yt-dlp & UI updates">
-            v1.3.0
-        </button>
-    </div>
-    <div class="topbar-actions">
-        <label class="toggle-label">
-            <input type="checkbox" id="autoSaveToggle" checked />
-            Auto-save when ready
-        </label>
-        <button id="iosBtn" class="btn-icon" onclick="openIosModal()" title="Use Daewodownload on your iPhone or iPad">
-            iPhone / LAN
-        </button>
-        <button id="toggleDownloadsBtn" class="btn-icon" onclick="toggleDownloads()" title="Show or hide downloads panel">
-            Hide Downloads
-        </button>
-        <button id="themeToggle" class="btn-icon" onclick="toggleTheme()" title="Toggle Dark Mode">
-            <span id="themeIcon">🌙</span>
-            <span id="themeLabel">Dark</span>
-        </button>
-        <button class="btn-quit" onclick="quitApp()">Quit App</button>
-    </div>
+<div class="brand">
+<span class="brand-dot"></span>
+<span>Daewodownload</span>
+<button id="enginePill" class="engine-pill" onclick="_0x7d93f4()" title="Click to check for yt-dlp & UI updates">
+v1.4.0
+</button>
+</div>
+<div class="topbar-actions">
+<label class="toggle-label">
+<input type="checkbox" id="autoSaveToggle" checked />
+Auto-save when ready
+</label>
+<button id="iosBtn" class="btn-icon" style="display: none;" onclick="_0x0f561e()" title="Use Daewodownload on your iPhone or iPad">
+iPhone / LAN
+</button>
+<button id="toggleDownloadsBtn" class="btn-icon" onclick="_0x9cc9a8()" title="Show or hide downloads panel">
+Hide Downloads
+</button>
+<button id="themeToggle" class="btn-icon" onclick="_0x77ddaa()" title="Toggle Dark Mode">
+<span id="themeIcon">🌙</span>
+<span id="themeLabel">Dark</span>
+</button>
+<button class="btn-quit" onclick="_0x60ca5a()">Quit App</button>
+</div>
 </header>
-
 <main id="workspace" class="workspace">
-    <!-- Left: Fetch & Configure -->
-    <section class="card config-card">
-        <div class="card-header">
-            <span class="card-title">New Download</span>
-        </div>
-
-        <div class="url-row">
-            <input type="text" id="videoUrl" placeholder="Paste YouTube or video URL..." autocomplete="off" />
-            <button id="fetchBtn" class="btn btn-dark" onclick="fetchQualities()">Fetch</button>
-        </div>
-
-        <div class="auto-fetch-row">
-            <label class="toggle-label" style="margin-right: 0; font-weight: 500; color: var(--text);">
-                <input type="checkbox" id="autoFetchDownloadToggle" onchange="saveAutoFetchPrefs()" />
-                Auto-download after fetch
-            </label>
-            <select id="autoFetchModeSelect" class="compact-select" onchange="saveAutoFetchPrefs()" title="Format to auto-download after fetching">
-                <option value="audio">Audio (MP3)</option>
-                <option value="video">Video (MP4)</option>
-            </select>
-        </div>
-
-        <div id="feedback" class="feedback muted">Paste a link and click Fetch. Up to 3 downloads run simultaneously.</div>
-
-        <div id="mediaPanel" class="media-panel">
-            <div class="media-preview">
-                <img id="mediaThumb" class="media-thumb" src="" alt="" />
-                <div class="media-meta">
-                    <div id="mediaTitle" class="media-title"></div>
-                    <div id="mediaDuration" class="media-duration"></div>
-                </div>
-            </div>
-
-            <div class="tabs">
-                <button id="tabVideo" class="tab-btn active" onclick="setMode('video')">Video (MP4)</button>
-                <button id="tabAudio" class="tab-btn" onclick="setMode('audio')">Audio (MP3)</button>
-            </div>
-
-            <div class="field" id="videoQualityField">
-                <div class="field-label"><span>Video Quality</span></div>
-                <select id="videoSelect"></select>
-            </div>
-
-            <div class="field" id="audioQualityField" style="display: none;">
-                <div class="field-label"><span>Audio Bitrate</span></div>
-                <select id="audioSelect"></select>
-            </div>
-
-            <div class="field">
-                <div class="field-label">
-                    <span>Trim Clip (Optional)</span>
-                    <button class="btn-ghost" type="button" onclick="resetTrim()">Reset</button>
-                </div>
-                <div class="trim-grid">
-                    <input type="text" id="startTime" value="00:00" placeholder="Start (00:00)" />
-                    <input type="text" id="endTime" value="00:00" placeholder="End" />
-                </div>
-            </div>
-
-            <button id="queueBtn" class="btn btn-primary" onclick="addToQueue()">Add to Download Queue</button>
-        </div>
-    </section>
-
-    <!-- Right: Live Queue -->
-    <section id="downloadsCard" class="card downloads-card">
-        <div class="card-header">
-            <span class="card-title">Downloads <span id="queueCount" style="color: var(--muted); font-weight: 500;"></span></span>
-            <div class="header-actions">
-                <button class="btn-ghost" onclick="clearFinished()">Clear Finished</button>
-                <button class="btn-ghost" onclick="toggleDownloads()" title="Hide Downloads">Hide</button>
-            </div>
-        </div>
-
-        <div class="queue-controls">
-            <div class="search-input-wrap">
-                <input type="text" id="queueSearchInput" placeholder="Search downloaded or not-yet-downloaded items..." oninput="onQueueFilterChange()" autocomplete="off" />
-                <button type="button" id="queueSearchClear" class="search-clear-btn" onclick="clearQueueSearch()" title="Clear search">&times;</button>
-            </div>
-            <div class="filter-pills" id="queueFilterPills">
-                <button type="button" class="filter-pill active" data-filter="all" onclick="setQueueFilter('all')">All</button>
-                <button type="button" class="filter-pill" data-filter="completed" onclick="setQueueFilter('completed')">Downloaded</button>
-                <button type="button" class="filter-pill" data-filter="pending" onclick="setQueueFilter('pending')">Not Yet</button>
-                <button type="button" class="filter-pill" data-filter="error" onclick="setQueueFilter('error')">Failed</button>
-            </div>
-        </div>
-
-        <div id="queueList" class="queue-list">
-            <div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>
-        </div>
-    </section>
+<section class="card config-card">
+<div class="card-header">
+<span class="card-title">New Download</span>
+</div>
+<div class="url-row">
+<input type="text" id="videoUrl" placeholder="Paste YouTube or video URL..." autocomplete="off" />
+<button id="fetchBtn" class="btn btn-dark" onclick="_0xd1eebf()">Fetch</button>
+</div>
+<div class="auto-fetch-row">
+<label class="toggle-label" style="margin-right: 0; font-weight: 500; color: var(--text);">
+<input type="checkbox" id="autoFetchDownloadToggle" onchange="_0x149b4b()" />
+Auto-download after fetch
+</label>
+<select id="autoFetchModeSelect" class="compact-select" onchange="_0x149b4b()" title="Format to auto-download after fetching">
+<option value="audio">Audio (MP3)</option>
+<option value="video">Video (MP4)</option>
+</select>
+</div>
+<div id="feedback" class="feedback muted">Paste a link and click Fetch. Up to 3 downloads run simultaneously.</div>
+<div id="mediaPanel" class="media-panel">
+<div class="media-preview">
+<img id="mediaThumb" class="media-thumb" src="" alt="" />
+<div class="media-meta">
+<div id="mediaTitle" class="media-title"></div>
+<div id="mediaDuration" class="media-duration"></div>
+</div>
+</div>
+<div class="tabs">
+<button id="tabVideo" class="tab-btn active" onclick="_0x45d05d('video')">Video (MP4)</button>
+<button id="tabAudio" class="tab-btn" onclick="_0x45d05d('audio')">Audio (MP3)</button>
+</div>
+<div class="field" id="videoQualityField">
+<div class="field-label"><span>Video Quality</span></div>
+<select id="videoSelect"></select>
+</div>
+<div class="field" id="audioQualityField" style="display: none;">
+<div class="field-label"><span>Audio Bitrate</span></div>
+<select id="audioSelect"></select>
+</div>
+<div class="field">
+<div class="field-label">
+<span>Trim Clip (Optional)</span>
+<button class="btn-ghost" type="button" onclick="_0x99b0ec()">Reset</button>
+</div>
+<div class="trim-grid">
+<input type="text" id="startTime" value="00:00" placeholder="Start (00:00)" />
+<input type="text" id="endTime" value="00:00" placeholder="End" />
+</div>
+</div>
+<button id="queueBtn" class="btn btn-primary" onclick="_0x874c24()">Add to Download Queue</button>
+</div>
+</section>
+<section id="downloadsCard" class="card downloads-card">
+<div class="card-header">
+<span class="card-title">Downloads <span id="queueCount" style="color: var(--muted); font-weight: 500;"></span></span>
+<div class="header-actions">
+<button class="btn-ghost" onclick="_0x5d2a2c()">Clear Finished</button>
+<button class="btn-ghost" onclick="_0x9cc9a8()" title="Hide Downloads">Hide</button>
+</div>
+</div>
+<div class="queue-controls">
+<div class="search-input-wrap">
+<input type="text" id="queueSearchInput" placeholder="Search downloaded or not-yet-downloaded items..." oninput="_0x9c97ff()" autocomplete="off" />
+<button type="button" id="queueSearchClear" class="search-clear-btn" onclick="_0x942408()" title="Clear search">&times;</button>
+</div>
+<div class="filter-pills" id="queueFilterPills">
+<button type="button" class="filter-pill active" data-filter="all" onclick="_0xb63ab6('all')">All</button>
+<button type="button" class="filter-pill" data-filter="completed" onclick="_0xb63ab6('completed')">Downloaded</button>
+<button type="button" class="filter-pill" data-filter="pending" onclick="_0xb63ab6('pending')">Not Yet</button>
+<button type="button" class="filter-pill" data-filter="error" onclick="_0xb63ab6('error')">Failed</button>
+</div>
+</div>
+<div id="queueList" class="queue-list">
+<div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>
+</div>
+</section>
 </main>
-
 <script>
-    let currentMedia = null;
-    let activeMode = 'video';
-    let latestFetchId = 0;
-    let initializedPoll = false;
-    let isVerified = false;
-    let lanEnabled = false;
-    let lanUrl = '';
-    let downloadsHidden = localStorage.getItem('daewo_downloads_hidden') === 'true';
-    let latestActiveCount = 0;
-    let latestTotalCount = 0;
-    let lastJobs = [];
-    let queueFilter = 'all';
-    const autoSavedIds = new Set();
-
-    // Deter casual inspection shortcuts while preserving normal input editing & paste
-    document.addEventListener('contextmenu', (e) => {
-        if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'F12') e.preventDefault();
-        if (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) e.preventDefault();
-        if (e.ctrlKey && e.key.toUpperCase() === 'U') e.preventDefault();
-    });
-
-    // --- Theme (Dark / Light Mode) ---
-    function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('daewo_theme', theme);
-        const isDark = theme === 'dark';
-        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-        document.getElementById('themeLabel').textContent = isDark ? 'Light' : 'Dark';
-    }
-
-    function toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme') || 'light';
-        applyTheme(current === 'dark' ? 'light' : 'dark');
-    }
-
-    (function initTheme() {
-        const saved = localStorage.getItem('daewo_theme');
-        if (saved) applyTheme(saved);
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
-        else applyTheme('light');
-    })();
-
-    // --- iPhone / LAN Modal ---
-    function updateLanUI() {
-        const iosBtn = document.getElementById('iosBtn');
-        iosBtn.classList.toggle('lan-on', lanEnabled);
-        iosBtn.textContent = lanEnabled ? 'iPhone / LAN: ON' : 'iPhone / LAN';
-        document.getElementById('lanEnabledPanel').style.display = lanEnabled ? 'block' : 'none';
-        document.getElementById('lanDisabledPanel').style.display = lanEnabled ? 'none' : 'block';
-        if (lanUrl) document.getElementById('lanUrlText').textContent = lanUrl;
-    }
-
-    function openIosModal() {
-        updateLanUI();
-        document.getElementById('lanFeedback').textContent = '';
-        document.getElementById('iosModal').style.display = 'flex';
-    }
-
-    function closeIosModal() {
-        document.getElementById('iosModal').style.display = 'none';
-    }
-
-    function copyLanUrl() {
-        navigator.clipboard?.writeText(lanUrl);
-        const btn = document.getElementById('copyLanBtn');
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
-    }
-
-    async function toggleLan(enable) {
-        const fb = document.getElementById('lanFeedback');
-        fb.textContent = enable ? 'Enabling Wi-Fi access and restarting local service...' : 'Disabling Wi-Fi access...';
-        fb.className = 'feedback muted';
-        try {
-            const res = await fetch('/lan/toggle', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ enabled: enable })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                lanEnabled = data.lan_enabled;
-                lanUrl = data.lan_url;
-                setTimeout(() => {
-                    updateLanUI();
-                    fb.textContent = enable ? 'Wi-Fi access enabled! Allow firewall access if Windows asks.' : 'Wi-Fi access disabled.';
-                    fb.className = 'feedback ok';
-                    pollSessionStatus();
-                }, 1400);
-            }
-        } catch {
-            fb.textContent = 'Restarting service...';
-        }
-    }
-
-    // --- Startup Gate & Online License Check ---
-    async function pollSessionStatus() {
-        try {
-            const res = await fetch('/session/status');
-            if (!res.ok) return;
-            const data = await res.json();
-
-            if (data.ui_just_updated) {
-                window.location.reload();
-                return;
-            }
-
-            lanEnabled = Boolean(data.lan_enabled);
-            lanUrl = data.lan_url || '';
-            updateLanUI();
-
-            const overlay = document.getElementById('gateOverlay');
-            const titleEl = document.getElementById('gateTitle');
-            const msgEl = document.getElementById('gateMessage');
-            const pillEl = document.getElementById('devicePill');
-            const offlineBox = document.getElementById('offlineActions');
-            const formBox = document.getElementById('activationForm');
-            const gateFb = document.getElementById('gateFeedback');
-
-            if (data.device_id) {
-                pillEl.textContent = `Device ID: ${data.device_id}`;
-                pillEl.style.display = 'inline-block';
-            }
-
-            if (data.verified) {
-                isVerified = true;
-                overlay.style.display = 'none';
-                pollJobs();
-                pollEngineStatus();
-                return;
-            }
-
-            isVerified = false;
-            overlay.style.display = 'flex';
-
-            if (data.state === 'checking') {
-                titleEl.textContent = 'Verifying License...';
-                msgEl.textContent = data.message || 'Checking internet connection and license...';
-                offlineBox.style.display = 'none';
-                formBox.style.display = 'none';
-                gateFb.textContent = '';
-            } else if (data.state === 'offline') {
-                titleEl.textContent = 'Internet Connection Required';
-                msgEl.textContent = data.message || 'Please connect to the internet to open Daewodownload.';
-                offlineBox.style.display = 'block';
-                formBox.style.display = 'none';
-                gateFb.textContent = '';
-            } else {
-                titleEl.textContent = 'Product Key Activation';
-                msgEl.textContent = 'Each Product Key is locked to 1 computer. Enter your key below to unlock.';
-                offlineBox.style.display = 'none';
-                formBox.style.display = 'block';
-                if (data.saved_key && !document.getElementById('productKeyInput').value) {
-                    document.getElementById('productKeyInput').value = data.saved_key;
-                }
-                if (data.state === 'rejected') {
-                    gateFb.textContent = data.message || 'Product Key rejected.';
-                    gateFb.className = 'feedback error';
-                }
-            }
-        } catch {}
-    }
-
-    async function retryVerification() {
-        const btn = document.getElementById('retryBtn');
-        btn.disabled = true;
-        btn.textContent = 'Checking...';
-        try {
-            await fetch('/session/retry', { method: 'POST' });
-            setTimeout(pollSessionStatus, 800);
-        } finally {
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.textContent = 'Retry Connection';
-            }, 1200);
-        }
-    }
-
-    async function submitProductKey() {
-        const keyVal = document.getElementById('productKeyInput').value.trim();
-        const fb = document.getElementById('gateFeedback');
-        const btn = document.getElementById('activateBtn');
-
-        if (!keyVal) {
-            fb.textContent = 'Please enter your Product Key.';
-            fb.className = 'feedback error';
-            return;
-        }
-
-        btn.disabled = true;
-        fb.textContent = 'Verifying Product Key online...';
-        fb.className = 'feedback muted';
-
-        try {
-            const res = await fetch('/license/activate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ product_key: keyVal })
-            });
-            const data = await res.json();
-            if (res.ok && data.verified) {
-                isVerified = true;
-                document.getElementById('gateOverlay').style.display = 'none';
-                pollJobs();
-                pollEngineStatus();
-            } else {
-                fb.textContent = data.error || 'Could not activate Product Key.';
-                fb.className = 'feedback error';
-            }
-        } catch {
-            fb.textContent = 'Cannot reach local application service.';
-            fb.className = 'feedback error';
-        } finally {
-            btn.disabled = false;
-        }
-    }
-
-    document.getElementById('productKeyInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') submitProductKey();
-    });
-
-    // --- Engine & GitHub UI Version Status ---
-    async function pollEngineStatus() {
-        if (!isVerified) return;
-        try {
-            const res = await fetch('/engine/status');
-            if (res.ok) {
-                const data = await res.json();
-                const pill = document.getElementById('enginePill');
-                const uiTag = data.ui_version ? `UI v${data.ui_version}` : '';
-                const engTag = data.updating ? 'Updating...' : `yt-dlp ${data.version}`;
-                pill.textContent = `${uiTag} • ${engTag}`;
-                pill.title = `${data.message} — Click to check for UI & yt-dlp updates`;
-            }
-        } catch {}
-    }
-
-    async function updateEngine() {
-        if (!isVerified) return;
-        const pill = document.getElementById('enginePill');
-        pill.textContent = 'Checking updates...';
-        setFeedback('Checking GitHub for UI updates and updating yt-dlp...', 'muted');
-        try {
-            await fetch('/engine/update', { method: 'POST' });
-            setTimeout(async () => {
-                await pollSessionStatus();
-                await pollEngineStatus();
-                const res = await fetch('/engine/status');
-                if (res.ok) {
-                    const data = await res.json();
-                    setFeedback(data.message, 'ok');
-                }
-            }, 3500);
-        } catch {}
-    }
-
-    // --- Show / Hide Downloads Panel ---
-    function updateDownloadsToggleUI() {
-        const workspace = document.getElementById('workspace');
-        const btn = document.getElementById('toggleDownloadsBtn');
-        workspace.classList.toggle('downloads-hidden', downloadsHidden);
-
-        if (downloadsHidden) {
-            const countSuffix = latestActiveCount > 0
-                ? ` (${latestActiveCount} active)`
-                : (latestTotalCount > 0 ? ` (${latestTotalCount})` : '');
-            btn.textContent = `Show Downloads${countSuffix}`;
-            btn.classList.toggle('has-active', latestActiveCount > 0);
-        } else {
-            btn.textContent = 'Hide Downloads';
-            btn.classList.remove('has-active');
-        }
-    }
-
-    function toggleDownloads() {
-        downloadsHidden = !downloadsHidden;
-        localStorage.setItem('daewo_downloads_hidden', String(downloadsHidden));
-        updateDownloadsToggleUI();
-    }
-
-    updateDownloadsToggleUI();
-
-    document.getElementById('videoUrl').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') fetchQualities();
-    });
-
-    function setFeedback(text, type = 'muted') {
-        const el = document.getElementById('feedback');
-        el.textContent = text;
-        el.className = `feedback ${type}`;
-    }
-
-    function setMode(mode) {
-        activeMode = mode;
-        document.getElementById('tabVideo').classList.toggle('active', mode === 'video');
-        document.getElementById('tabAudio').classList.toggle('active', mode === 'audio');
-        document.getElementById('videoQualityField').style.display = mode === 'video' ? 'block' : 'none';
-        document.getElementById('audioQualityField').style.display = mode === 'audio' ? 'block' : 'none';
-    }
-
-    function resetTrim() {
-        if (!currentMedia) return;
-        document.getElementById('startTime').value = '00:00';
-        document.getElementById('endTime').value = currentMedia.duration_string || '00:00';
-    }
-
-    function saveAutoFetchPrefs() {
-        const enabled = document.getElementById('autoFetchDownloadToggle').checked;
-        const mode = document.getElementById('autoFetchModeSelect').value || 'audio';
-        localStorage.setItem('daewo_auto_fetch_enabled', String(enabled));
-        localStorage.setItem('daewo_auto_fetch_mode', mode);
-        if (enabled && currentMedia) {
-            setMode(mode);
-        }
-    }
-
-    (function initAutoFetchPrefs() {
-        const savedEnabled = localStorage.getItem('daewo_auto_fetch_enabled') === 'true';
-        const savedMode = localStorage.getItem('daewo_auto_fetch_mode') || 'audio';
-        document.getElementById('autoFetchDownloadToggle').checked = savedEnabled;
-        document.getElementById('autoFetchModeSelect').value = (savedMode === 'video') ? 'video' : 'audio';
-    })();
-
-    async function fetchQualities() {
-        if (!isVerified) return;
-        const urlInput = document.getElementById('videoUrl');
-        const fetchBtn = document.getElementById('fetchBtn');
-        const mediaPanel = document.getElementById('mediaPanel');
-        const url = urlInput.value.trim();
-
-        if (!url) {
-            setFeedback('Please paste a video URL first.', 'error');
-            return;
-        }
-
-        // Immediately hide any previously fetched media while loading the new URL
-        const fetchId = ++latestFetchId;
-        currentMedia = null;
-        mediaPanel.style.display = 'none';
-        document.getElementById('mediaThumb').src = '';
-        document.getElementById('mediaTitle').textContent = '';
-        document.getElementById('mediaDuration').textContent = '';
-        document.getElementById('videoSelect').innerHTML = '';
-        document.getElementById('audioSelect').innerHTML = '';
-
-        fetchBtn.disabled = true;
-        fetchBtn.textContent = 'Fetching...';
-        setFeedback('Loading available formats...', 'muted');
-
-        try {
-            const res = await fetch('/info', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ url })
-            });
-            const data = await res.json();
-
-            if (fetchId !== latestFetchId) return;
-
-            if (!res.ok) {
-                if (data.locked) { pollSessionStatus(); return; }
-                setFeedback(`Error: ${data.error || 'Could not fetch video info.'}`, 'error');
-                return;
-            }
-
-            currentMedia = { ...data, url };
-            document.getElementById('mediaTitle').textContent = data.title;
-            document.getElementById('mediaDuration').textContent = `Duration: ${data.duration_string}`;
-            const thumb = document.getElementById('mediaThumb');
-            thumb.src = data.thumbnail || '';
-            thumb.style.display = data.thumbnail ? 'block' : 'none';
-
-            resetTrim();
-
-            const videoSelect = document.getElementById('videoSelect');
-            videoSelect.innerHTML = '';
-            (data.video_formats || []).forEach(f => {
-                const opt = document.createElement('option');
-                opt.value = `${f.format_id}|${f.is_adaptive}`;
-                opt.dataset.label = `${f.resolution} (${f.ext.toUpperCase()})`;
-                opt.textContent = `${f.resolution} • ${f.ext.toUpperCase()} • ${f.size} (${f.note})`;
-                videoSelect.appendChild(opt);
-            });
-
-            const audioSelect = document.getElementById('audioSelect');
-            audioSelect.innerHTML = '';
-            (data.audio_formats || []).forEach(f => {
-                const opt = document.createElement('option');
-                opt.value = f.bitrate;
-                opt.dataset.label = `MP3 ${f.bitrate}kbps`;
-                opt.textContent = f.label;
-                audioSelect.appendChild(opt);
-            });
-
-            mediaPanel.style.display = 'block';
-
-            const autoDownload = document.getElementById('autoFetchDownloadToggle').checked;
-            if (autoDownload) {
-                const chosenMode = document.getElementById('autoFetchModeSelect').value || 'audio';
-                setMode(chosenMode);
-                await addToQueue();
-            } else {
-                setFeedback('Ready! Choose a format and add it to the queue.', 'ok');
-            }
-        } catch {
-            if (fetchId === latestFetchId) {
-                setFeedback('Cannot reach local server. Is the app still running?', 'error');
-            }
-        } finally {
-            if (fetchId === latestFetchId) {
-                fetchBtn.disabled = false;
-                fetchBtn.textContent = 'Fetch';
-            }
-        }
-    }
-
-    function getTrimPayload() {
-        const startVal = document.getElementById('startTime').value.trim();
-        const endVal = document.getElementById('endTime').value.trim();
-        const defaultEnd = currentMedia?.duration_string || '00:00';
-
-        const startDefault = (startVal === '' || startVal === '00:00' || startVal === '0:00');
-        const endDefault = (endVal === '' || endVal === defaultEnd);
-
-        if (startDefault && endDefault) return { start_time: null, end_time: null };
-        return { start_time: startVal, end_time: endVal };
-    }
-
-    async function addToQueue() {
-        if (!currentMedia || !isVerified) return;
-        const trim = getTrimPayload();
-        const payload = {
-            url: currentMedia.url,
-            title: currentMedia.title,
-            type: activeMode,
-            start_time: trim.start_time,
-            end_time: trim.end_time
-        };
-
-        if (activeMode === 'video') {
-            const sel = document.getElementById('videoSelect');
-            if (!sel.value) return;
-            const [formatId, adaptiveStr] = sel.value.split('|');
-            payload.format_id = formatId;
-            payload.is_adaptive = (adaptiveStr === 'true');
-            payload.quality_label = sel.options[sel.selectedIndex]?.dataset.label || 'MP4';
-        } else {
-            const sel = document.getElementById('audioSelect');
-            payload.bitrate = sel.value;
-            payload.quality_label = sel.options[sel.selectedIndex]?.dataset.label || 'MP3';
-        }
-
-        try {
-            const res = await fetch('/download', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (res.ok) {
-                setFeedback(`Added "${currentMedia.title}" to queue. Paste another link anytime!`, 'ok');
-                document.getElementById('videoUrl').value = '';
-                document.getElementById('videoUrl').focus();
-                pollJobs();
-            } else {
-                const data = await res.json();
-                setFeedback(data.error || 'Failed to queue download.', 'error');
-            }
-        } catch {
-            setFeedback('Network error while queuing download.', 'error');
-        }
-    }
-
-    function triggerFileDownload(jobId) {
-        const a = document.createElement('a');
-        a.href = `/file/${jobId}`;
-        a.style.display = 'none';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-    }
-
-    function escapeHtml(str) {
-        return String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-    }
-
-    function setQueueFilter(filter) {
-        queueFilter = filter;
-        document.querySelectorAll('#queueFilterPills .filter-pill').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.filter === filter);
-        });
-        renderJobs(lastJobs);
-    }
-
-    function onQueueFilterChange() {
-        const input = document.getElementById('queueSearchInput');
-        const clearBtn = document.getElementById('queueSearchClear');
-        clearBtn.style.display = input.value ? 'block' : 'none';
-        renderJobs(lastJobs);
-    }
-
-    function clearQueueSearch() {
-        const input = document.getElementById('queueSearchInput');
-        input.value = '';
-        document.getElementById('queueSearchClear').style.display = 'none';
-        renderJobs(lastJobs);
-        input.focus();
-    }
-
-    function renderJobs(jobs) {
-        const list = document.getElementById('queueList');
-        const countEl = document.getElementById('queueCount');
-        latestActiveCount = jobs.filter(j => ['queued', 'downloading', 'processing'].includes(j.status)).length;
-        latestTotalCount = jobs.length;
-
-        countEl.textContent = jobs.length ? `(${latestActiveCount} active / ${jobs.length} total)` : '';
-        updateDownloadsToggleUI();
-
-        // Trigger auto-save on any newly completed job regardless of active search/filter
-        const autoSave = document.getElementById('autoSaveToggle').checked;
-        let autoSaveDelay = 0;
-        jobs.forEach(job => {
-            if (!initializedPoll && job.status === 'completed') {
-                autoSavedIds.add(job.id);
-            } else if (job.status === 'completed' && !autoSavedIds.has(job.id)) {
-                autoSavedIds.add(job.id);
-                if (autoSave) {
-                    const jobId = job.id;
-                    setTimeout(() => triggerFileDownload(jobId), autoSaveDelay);
-                    autoSaveDelay += 250;
-                }
-            }
-        });
-        initializedPoll = true;
-
-        if (!jobs.length) {
-            list.innerHTML = '<div class="empty-state">No downloads yet. Queued files and live progress will appear here.</div>';
-            return;
-        }
-
-        const query = (document.getElementById('queueSearchInput')?.value || '').trim().toLowerCase();
-        const filteredJobs = jobs.filter(job => {
-            if (queueFilter === 'completed' && job.status !== 'completed') return false;
-            if (queueFilter === 'pending' && !['queued', 'downloading', 'processing'].includes(job.status)) return false;
-            if (queueFilter === 'error' && job.status !== 'error') return false;
-
-            if (query) {
-                const haystack = `${job.title || ''} ${job.quality_label || ''} ${job.type || ''} ${job.status || ''}`.toLowerCase();
-                if (!haystack.includes(query)) return false;
-            }
-            return true;
-        });
-
-        if (!filteredJobs.length) {
-            list.innerHTML = '<div class="empty-state">No matching downloads found. Try clearing your search or switching filters.</div>';
-            return;
-        }
-
-        list.innerHTML = filteredJobs.map(job => {
-            let badgeHtml = escapeHtml(job.status);
-            if (job.status === 'downloading') {
-                badgeHtml = `<span class="spinner"></span> Downloading`;
-            } else if (job.status === 'processing') {
-                const isMerging = (job.phase || '').toLowerCase().includes('merg');
-                badgeHtml = `<span class="spinner"></span> ${isMerging ? 'Merging...' : 'Converting...'}`;
-            }
-
-            let footerStatusHtml = '';
-            if (job.status === 'downloading') {
-                const statsParts = [];
-                if (!job.indeterminate) statsParts.push(`${job.percent}%`);
-                if (job.downloaded && job.total) statsParts.push(`${job.downloaded} / ${job.total}`);
-                if (job.speed) statsParts.push(job.speed);
-                if (job.eta) statsParts.push(`ETA ${job.eta}`);
-                footerStatusHtml = escapeHtml(statsParts.join(' • '));
-            } else if (job.status === 'processing') {
-                footerStatusHtml = `<span class="status-converting-text"><span class="spinner"></span> ${escapeHtml(job.phase || 'Converting file...')}</span>`;
-            } else if (job.status === 'error') {
-                footerStatusHtml = escapeHtml(job.error || 'Download failed');
-            } else {
-                footerStatusHtml = escapeHtml(job.phase);
-            }
-
-            const width = job.status === 'completed' ? 100 : (job.percent || 0);
-            const fillClass = `progress-fill ${job.status} ${job.indeterminate ? 'indeterminate' : ''}`;
-            const canRemove = (job.status === 'completed' || job.status === 'error');
-
-            return `
-                <div class="job-card">
-                    <div class="job-top">
-                        <div style="min-width: 0;">
-                            <div class="job-title" title="${escapeHtml(job.title)}">${escapeHtml(job.title)}</div>
-                            <div class="job-tags">
-                                <span class="tag">${escapeHtml(job.quality_label || job.type.toUpperCase())}</span>
-                                ${job.trimmed ? `<span class="tag">Trim ${escapeHtml(job.trim_range)}</span>` : ''}
-                            </div>
-                        </div>
-                        <span class="badge badge-${job.status}">${badgeHtml}</span>
-                    </div>
-
-                    <div class="progress-track">
-                        <div class="${fillClass}" style="width: ${width}%"></div>
-                    </div>
-
-                    <div class="job-footer">
-                        <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                            ${footerStatusHtml}
-                        </span>
-                        <div class="job-actions">
-                            ${job.status === 'completed' ? `<a class="btn-save" href="/file/${job.id}">Save</a>` : ''}
-                            ${canRemove ? `<button class="btn-remove" title="Remove" onclick="removeJob('${job.id}')">&times;</button>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    async function pollJobs() {
-        if (!isVerified) return;
-        try {
-            const res = await fetch('/jobs');
-            if (res.ok) {
-                const data = await res.json();
-                lastJobs = data.jobs || [];
-                renderJobs(lastJobs);
-            }
-        } catch {}
-    }
-
-    async function removeJob(jobId) {
-        await fetch(`/jobs/${jobId}`, { method: 'DELETE' });
-        pollJobs();
-    }
-
-    async function clearFinished() {
-        await fetch('/jobs/clear', { method: 'POST' });
-        pollJobs();
-    }
-
-    async function quitApp() {
-        try { await fetch('/shutdown', { method: 'POST' }); } catch {}
-        document.body.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:var(--muted);text-align:center;padding:20px;">
-                <div>
-                    <h2 style="color:var(--text);margin-bottom:8px;">Daewodownload Stopped</h2>
-                    <p>You can close this browser tab now.</p>
-                </div>
-            </div>`;
-    }
-
-    pollSessionStatus();
-    setInterval(() => {
-        if (!isVerified) pollSessionStatus();
-    }, 1000);
-    setInterval(pollJobs, 500);
-    setInterval(pollEngineStatus, 5000);
+let _0x9518c5 = null;
+let _0x41e44b = '\x76\x69\x64\x65\x6f';
+let _0xcb7ec5 = 0;
+let _0x47ebfe = false;
+let _0x1bf692 = false;
+let _0x453776 = false;
+let _0x3e97fc = '';
+let _0x88a0a3 = localStorage.getItem('\x64\x61\x65\x77\x6f\x5f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x5f\x68\x69\x64\x64\x65\x6e') === '\x74\x72\x75\x65';
+let _0xdc23b0 = 0;
+let _0x40d564 = 0;
+let _0x730c04 = [];
+let _0x4d9967 = '\x61\x6c\x6c';
+const _0x4b99b3 = new Set();
+document.addEventListener('\x63\x6f\x6e\x74\x65\x78\x74\x6d\x65\x6e\x75', (e) => {
+if (!['\x49\x4e\x50\x55\x54', '\x54\x45\x58\x54\x41\x52\x45\x41'].includes(e.target.tagName)) e.preventDefault();
+});
+document.addEventListener('\x6b\x65\x79\x64\x6f\x77\x6e', (e) => {
+if (e.key === '\x46\x31\x32') e.preventDefault();
+if (e.ctrlKey && e.shiftKey && ['\x49', '\x4a', '\x43'].includes(e.key.toUpperCase())) e.preventDefault();
+if (e.ctrlKey && e.key.toUpperCase() === '\x55') e.preventDefault();
+});
+function _0x8cece6(theme) {
+document.documentElement.setAttribute('\x64\x61\x74\x61\x2d\x74\x68\x65\x6d\x65', theme);
+localStorage.setItem('\x64\x61\x65\x77\x6f\x5f\x74\x68\x65\x6d\x65', theme);
+const isDark = theme === '\x64\x61\x72\x6b';
+document.getElementById('\x74\x68\x65\x6d\x65\x49\x63\x6f\x6e').textContent = isDark ? '\u2600\ufe0f' : '\u1f319';
+document.getElementById('\x74\x68\x65\x6d\x65\x4c\x61\x62\x65\x6c').textContent = isDark ? '\x4c\x69\x67\x68\x74' : '\x44\x61\x72\x6b';
+}
+function _0x77ddaa() {
+const current = document.documentElement.getAttribute('\x64\x61\x74\x61\x2d\x74\x68\x65\x6d\x65') || '\x6c\x69\x67\x68\x74';
+_0x8cece6(current === '\x64\x61\x72\x6b' ? '\x6c\x69\x67\x68\x74' : '\x64\x61\x72\x6b');
+}
+(function _0xe42764() {
+const saved = localStorage.getItem('\x64\x61\x65\x77\x6f\x5f\x74\x68\x65\x6d\x65');
+if (saved) _0x8cece6(saved);
+else if (window.matchMedia && window.matchMedia('\x28\x70\x72\x65\x66\x65\x72\x73\x2d\x63\x6f\x6c\x6f\x72\x2d\x73\x63\x68\x65\x6d\x65\x3a\x20\x64\x61\x72\x6b\x29').matches) _0x8cece6('\x64\x61\x72\x6b');
+else _0x8cece6('\x6c\x69\x67\x68\x74');
+})();
+function _0x1f01ae() {
+const iosBtn = document.getElementById('\x69\x6f\x73\x42\x74\x6e');
+iosBtn.classList.toggle('\x6c\x61\x6e\x2d\x6f\x6e', _0x453776);
+iosBtn.textContent = _0x453776 ? '\x69\x50\x68\x6f\x6e\x65\x20\x2f\x20\x4c\x41\x4e\x3a\x20\x4f\x4e' : '\x69\x50\x68\x6f\x6e\x65\x20\x2f\x20\x4c\x41\x4e';
+document.getElementById('\x6c\x61\x6e\x45\x6e\x61\x62\x6c\x65\x64\x50\x61\x6e\x65\x6c').style.display = _0x453776 ? '\x62\x6c\x6f\x63\x6b' : '\x6e\x6f\x6e\x65';
+document.getElementById('\x6c\x61\x6e\x44\x69\x73\x61\x62\x6c\x65\x64\x50\x61\x6e\x65\x6c').style.display = _0x453776 ? '\x6e\x6f\x6e\x65' : '\x62\x6c\x6f\x63\x6b';
+if (_0x3e97fc) {
+iosBtn.style.display = '\x69\x6e\x6c\x69\x6e\x65\x2d\x66\x6c\x65\x78';
+document.getElementById('\x6c\x61\x6e\x55\x72\x6c\x54\x65\x78\x74').textContent = _0x3e97fc;
+}
+}
+function _0x0f561e() {
+_0x1f01ae();
+document.getElementById('\x6c\x61\x6e\x46\x65\x65\x64\x62\x61\x63\x6b').textContent = '';
+document.getElementById('\x69\x6f\x73\x4d\x6f\x64\x61\x6c').style.display = '\x66\x6c\x65\x78';
+}
+function _0x845b70() {
+document.getElementById('\x69\x6f\x73\x4d\x6f\x64\x61\x6c').style.display = '\x6e\x6f\x6e\x65';
+}
+function _0x1644fd() {
+navigator.clipboard?.writeText(_0x3e97fc);
+const btn = document.getElementById('\x63\x6f\x70\x79\x4c\x61\x6e\x42\x74\x6e');
+btn.textContent = '\x43\x6f\x70\x69\x65\x64\x21';
+setTimeout(() => { btn.textContent = '\x43\x6f\x70\x79'; }, 1500);
+}
+async function _0x46ca54(enable) {
+const fb = document.getElementById('\x6c\x61\x6e\x46\x65\x65\x64\x62\x61\x63\x6b');
+fb.textContent = enable ? '\x45\x6e\x61\x62\x6c\x69\x6e\x67\x20\x57\x69\x2d\x46\x69\x20\x61\x63\x63\x65\x73\x73\x20\x61\x6e\x64\x20\x72\x65\x73\x74\x61\x72\x74\x69\x6e\x67\x20\x6c\x6f\x63\x61\x6c\x20\x73\x65\x72\x76\x69\x63\x65\x2e\x2e\x2e' : '\x44\x69\x73\x61\x62\x6c\x69\x6e\x67\x20\x57\x69\x2d\x46\x69\x20\x61\x63\x63\x65\x73\x73\x2e\x2e\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x6d\x75\x74\x65\x64';
+try {
+const res = await fetch('\x2f\x6c\x61\x6e\x2f\x74\x6f\x67\x67\x6c\x65', {
+method: '\x50\x4f\x53\x54',
+headers: { '\x43\x6f\x6e\x74\x65\x6e\x74\x2d\x54\x79\x70\x65': '\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x73\x6f\x6e' },
+body: JSON.stringify({ enabled: enable })
+});
+if (res.ok) {
+const data = await res.json();
+_0x453776 = data.lan_enabled;
+_0x3e97fc = data.lan_url;
+setTimeout(() => {
+_0x1f01ae();
+fb.textContent = enable ? '\x57\x69\x2d\x46\x69\x20\x61\x63\x63\x65\x73\x73\x20\x65\x6e\x61\x62\x6c\x65\x64\x21\x20\x41\x6c\x6c\x6f\x77\x20\x66\x69\x72\x65\x77\x61\x6c\x6c\x20\x61\x63\x63\x65\x73\x73\x20\x69\x66\x20\x57\x69\x6e\x64\x6f\x77\x73\x20\x61\x73\x6b\x73\x2e' : '\x57\x69\x2d\x46\x69\x20\x61\x63\x63\x65\x73\x73\x20\x64\x69\x73\x61\x62\x6c\x65\x64\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x6f\x6b';
+_0xcfde48();
+}, 1400);
+}
+} catch {
+fb.textContent = '\x52\x65\x73\x74\x61\x72\x74\x69\x6e\x67\x20\x73\x65\x72\x76\x69\x63\x65\x2e\x2e\x2e';
+}
+}
+async function _0xcfde48() {
+try {
+const res = await fetch('\x2f\x73\x65\x73\x73\x69\x6f\x6e\x2f\x73\x74\x61\x74\x75\x73');
+if (!res.ok) return;
+const data = await res.json();
+if (data.ui_just_updated) {
+window.location.reload();
+return;
+}
+_0x453776 = Boolean(data.lan_enabled);
+_0x3e97fc = data.lan_url || '';
+_0x1f01ae();
+const overlay = document.getElementById('\x67\x61\x74\x65\x4f\x76\x65\x72\x6c\x61\x79');
+const titleEl = document.getElementById('\x67\x61\x74\x65\x54\x69\x74\x6c\x65');
+const msgEl = document.getElementById('\x67\x61\x74\x65\x4d\x65\x73\x73\x61\x67\x65');
+const pillEl = document.getElementById('\x64\x65\x76\x69\x63\x65\x50\x69\x6c\x6c');
+const offlineBox = document.getElementById('\x6f\x66\x66\x6c\x69\x6e\x65\x41\x63\x74\x69\x6f\x6e\x73');
+const formBox = document.getElementById('\x61\x63\x74\x69\x76\x61\x74\x69\x6f\x6e\x46\x6f\x72\x6d');
+const gateFb = document.getElementById('\x67\x61\x74\x65\x46\x65\x65\x64\x62\x61\x63\x6b');
+if (data.device_id) {
+pillEl.textContent = `Device ID: ${data.device_id}`;
+pillEl.style.display = '\x69\x6e\x6c\x69\x6e\x65\x2d\x62\x6c\x6f\x63\x6b';
+}
+if (data.verified) {
+_0x1bf692 = true;
+overlay.style.display = '\x6e\x6f\x6e\x65';
+_0x49f848();
+_0xa63ee5();
+return;
+}
+_0x1bf692 = false;
+overlay.style.display = '\x66\x6c\x65\x78';
+if (data.state === '\x63\x68\x65\x63\x6b\x69\x6e\x67') {
+titleEl.textContent = '\x56\x65\x72\x69\x66\x79\x69\x6e\x67\x20\x4c\x69\x63\x65\x6e\x73\x65\x2e\x2e\x2e';
+msgEl.textContent = data.message || '\x43\x68\x65\x63\x6b\x69\x6e\x67\x20\x69\x6e\x74\x65\x72\x6e\x65\x74\x20\x63\x6f\x6e\x6e\x65\x63\x74\x69\x6f\x6e\x20\x61\x6e\x64\x20\x6c\x69\x63\x65\x6e\x73\x65\x2e\x2e\x2e';
+offlineBox.style.display = '\x6e\x6f\x6e\x65';
+formBox.style.display = '\x6e\x6f\x6e\x65';
+gateFb.textContent = '';
+} else if (data.state === '\x6f\x66\x66\x6c\x69\x6e\x65') {
+titleEl.textContent = '\x49\x6e\x74\x65\x72\x6e\x65\x74\x20\x43\x6f\x6e\x6e\x65\x63\x74\x69\x6f\x6e\x20\x52\x65\x71\x75\x69\x72\x65\x64';
+msgEl.textContent = data.message || '\x50\x6c\x65\x61\x73\x65\x20\x63\x6f\x6e\x6e\x65\x63\x74\x20\x74\x6f\x20\x74\x68\x65\x20\x69\x6e\x74\x65\x72\x6e\x65\x74\x20\x74\x6f\x20\x6f\x70\x65\x6e\x20\x44\x61\x65\x77\x6f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2e';
+offlineBox.style.display = '\x62\x6c\x6f\x63\x6b';
+formBox.style.display = '\x6e\x6f\x6e\x65';
+gateFb.textContent = '';
+} else {
+titleEl.textContent = '\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x20\x41\x63\x74\x69\x76\x61\x74\x69\x6f\x6e';
+msgEl.textContent = '\x45\x61\x63\x68\x20\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x20\x69\x73\x20\x6c\x6f\x63\x6b\x65\x64\x20\x74\x6f\x20\x31\x20\x63\x6f\x6d\x70\x75\x74\x65\x72\x2e\x20\x45\x6e\x74\x65\x72\x20\x79\x6f\x75\x72\x20\x6b\x65\x79\x20\x62\x65\x6c\x6f\x77\x20\x74\x6f\x20\x75\x6e\x6c\x6f\x63\x6b\x2e';
+offlineBox.style.display = '\x6e\x6f\x6e\x65';
+formBox.style.display = '\x62\x6c\x6f\x63\x6b';
+if (data.saved_key && !document.getElementById('\x70\x72\x6f\x64\x75\x63\x74\x4b\x65\x79\x49\x6e\x70\x75\x74').value) {
+document.getElementById('\x70\x72\x6f\x64\x75\x63\x74\x4b\x65\x79\x49\x6e\x70\x75\x74').value = data.saved_key;
+}
+if (data.state === '\x72\x65\x6a\x65\x63\x74\x65\x64') {
+gateFb.textContent = data.message || '\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x20\x72\x65\x6a\x65\x63\x74\x65\x64\x2e';
+gateFb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x65\x72\x72\x6f\x72';
+}
+}
+} catch {}
+}
+async function _0x356224() {
+const btn = document.getElementById('\x72\x65\x74\x72\x79\x42\x74\x6e');
+btn.disabled = true;
+btn.textContent = '\x43\x68\x65\x63\x6b\x69\x6e\x67\x2e\x2e\x2e';
+try {
+await fetch('\x2f\x73\x65\x73\x73\x69\x6f\x6e\x2f\x72\x65\x74\x72\x79', { method: '\x50\x4f\x53\x54' });
+setTimeout(_0xcfde48, 800);
+} finally {
+setTimeout(() => {
+btn.disabled = false;
+btn.textContent = '\x52\x65\x74\x72\x79\x20\x43\x6f\x6e\x6e\x65\x63\x74\x69\x6f\x6e';
+}, 1200);
+}
+}
+async function _0x3b296b() {
+const keyVal = document.getElementById('\x70\x72\x6f\x64\x75\x63\x74\x4b\x65\x79\x49\x6e\x70\x75\x74').value.trim();
+const fb = document.getElementById('\x67\x61\x74\x65\x46\x65\x65\x64\x62\x61\x63\x6b');
+const btn = document.getElementById('\x61\x63\x74\x69\x76\x61\x74\x65\x42\x74\x6e');
+if (!keyVal) {
+fb.textContent = '\x50\x6c\x65\x61\x73\x65\x20\x65\x6e\x74\x65\x72\x20\x79\x6f\x75\x72\x20\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x65\x72\x72\x6f\x72';
+return;
+}
+btn.disabled = true;
+fb.textContent = '\x56\x65\x72\x69\x66\x79\x69\x6e\x67\x20\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x20\x6f\x6e\x6c\x69\x6e\x65\x2e\x2e\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x6d\x75\x74\x65\x64';
+try {
+const res = await fetch('\x2f\x6c\x69\x63\x65\x6e\x73\x65\x2f\x61\x63\x74\x69\x76\x61\x74\x65', {
+method: '\x50\x4f\x53\x54',
+headers: { '\x43\x6f\x6e\x74\x65\x6e\x74\x2d\x54\x79\x70\x65': '\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x73\x6f\x6e' },
+body: JSON.stringify({ product_key: keyVal })
+});
+const data = await res.json();
+if (res.ok && data.verified) {
+_0x1bf692 = true;
+document.getElementById('\x67\x61\x74\x65\x4f\x76\x65\x72\x6c\x61\x79').style.display = '\x6e\x6f\x6e\x65';
+_0x49f848();
+_0xa63ee5();
+} else {
+fb.textContent = data.error || '\x43\x6f\x75\x6c\x64\x20\x6e\x6f\x74\x20\x61\x63\x74\x69\x76\x61\x74\x65\x20\x50\x72\x6f\x64\x75\x63\x74\x20\x4b\x65\x79\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x65\x72\x72\x6f\x72';
+}
+} catch {
+fb.textContent = '\x43\x61\x6e\x6e\x6f\x74\x20\x72\x65\x61\x63\x68\x20\x6c\x6f\x63\x61\x6c\x20\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x20\x73\x65\x72\x76\x69\x63\x65\x2e';
+fb.className = '\x66\x65\x65\x64\x62\x61\x63\x6b\x20\x65\x72\x72\x6f\x72';
+} finally {
+btn.disabled = false;
+}
+}
+document.getElementById('\x70\x72\x6f\x64\x75\x63\x74\x4b\x65\x79\x49\x6e\x70\x75\x74').addEventListener('\x6b\x65\x79\x64\x6f\x77\x6e', (e) => {
+if (e.key === '\x45\x6e\x74\x65\x72') _0x3b296b();
+});
+async function _0xa63ee5() {
+if (!_0x1bf692) return;
+try {
+const res = await fetch('\x2f\x65\x6e\x67\x69\x6e\x65\x2f\x73\x74\x61\x74\x75\x73');
+if (res.ok) {
+const data = await res.json();
+const pill = document.getElementById('\x65\x6e\x67\x69\x6e\x65\x50\x69\x6c\x6c');
+const uiTag = data.ui_version ? `UI v${data.ui_version}` : '';
+const engTag = data.updating ? '\x55\x70\x64\x61\x74\x69\x6e\x67\x2e\x2e\x2e' : `yt-dlp ${data.version}`;
+pill.textContent = `${uiTag} • ${engTag}`;
+pill.title = `${data.message} — Click to check for UI & yt-dlp updates`;
+}
+} catch {}
+}
+async function _0x7d93f4() {
+if (!_0x1bf692) return;
+const pill = document.getElementById('\x65\x6e\x67\x69\x6e\x65\x50\x69\x6c\x6c');
+pill.textContent = '\x43\x68\x65\x63\x6b\x69\x6e\x67\x20\x75\x70\x64\x61\x74\x65\x73\x2e\x2e\x2e';
+_0x6df127('\x43\x68\x65\x63\x6b\x69\x6e\x67\x20\x47\x69\x74\x48\x75\x62\x20\x66\x6f\x72\x20\x55\x49\x20\x75\x70\x64\x61\x74\x65\x73\x20\x61\x6e\x64\x20\x75\x70\x64\x61\x74\x69\x6e\x67\x20\x79\x74\x2d\x64\x6c\x70\x2e\x2e\x2e', '\x6d\x75\x74\x65\x64');
+try {
+await fetch('\x2f\x65\x6e\x67\x69\x6e\x65\x2f\x75\x70\x64\x61\x74\x65', { method: '\x50\x4f\x53\x54' });
+setTimeout(async () => {
+await _0xcfde48();
+await _0xa63ee5();
+const res = await fetch('\x2f\x65\x6e\x67\x69\x6e\x65\x2f\x73\x74\x61\x74\x75\x73');
+if (res.ok) {
+const data = await res.json();
+_0x6df127(data.message, '\x6f\x6b');
+}
+}, 3500);
+} catch {}
+}
+function _0x61034b() {
+const workspace = document.getElementById('\x77\x6f\x72\x6b\x73\x70\x61\x63\x65');
+const btn = document.getElementById('\x74\x6f\x67\x67\x6c\x65\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x42\x74\x6e');
+workspace.classList.toggle('\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x2d\x68\x69\x64\x64\x65\x6e', _0x88a0a3);
+if (_0x88a0a3) {
+const countSuffix = _0xdc23b0 > 0
+? ` (${_0xdc23b0} active)`
+: (_0x40d564 > 0 ? ` (${_0x40d564})` : '');
+btn.textContent = `Show Downloads${countSuffix}`;
+btn.classList.toggle('\x68\x61\x73\x2d\x61\x63\x74\x69\x76\x65', _0xdc23b0 > 0);
+} else {
+btn.textContent = '\x48\x69\x64\x65\x20\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x73';
+btn.classList.remove('\x68\x61\x73\x2d\x61\x63\x74\x69\x76\x65');
+}
+}
+function _0x9cc9a8() {
+_0x88a0a3 = !_0x88a0a3;
+localStorage.setItem('\x64\x61\x65\x77\x6f\x5f\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x5f\x68\x69\x64\x64\x65\x6e', String(_0x88a0a3));
+_0x61034b();
+}
+_0x61034b();
+document.getElementById('\x76\x69\x64\x65\x6f\x55\x72\x6c').addEventListener('\x6b\x65\x79\x64\x6f\x77\x6e', (e) => {
+if (e.key === '\x45\x6e\x74\x65\x72') _0xd1eebf();
+});
+function _0x6df127(text, type = '\x6d\x75\x74\x65\x64') {
+const el = document.getElementById('\x66\x65\x65\x64\x62\x61\x63\x6b');
+el.textContent = text;
+el.className = `feedback ${type}`;
+}
+function _0x45d05d(mode) {
+_0x41e44b = mode;
+document.getElementById('\x74\x61\x62\x56\x69\x64\x65\x6f').classList.toggle('\x61\x63\x74\x69\x76\x65', mode === '\x76\x69\x64\x65\x6f');
+document.getElementById('\x74\x61\x62\x41\x75\x64\x69\x6f').classList.toggle('\x61\x63\x74\x69\x76\x65', mode === '\x61\x75\x64\x69\x6f');
+document.getElementById('\x76\x69\x64\x65\x6f\x51\x75\x61\x6c\x69\x74\x79\x46\x69\x65\x6c\x64').style.display = mode === '\x76\x69\x64\x65\x6f' ? '\x62\x6c\x6f\x63\x6b' : '\x6e\x6f\x6e\x65';
+document.getElementById('\x61\x75\x64\x69\x6f\x51\x75\x61\x6c\x69\x74\x79\x46\x69\x65\x6c\x64').style.display = mode === '\x61\x75\x64\x69\x6f' ? '\x62\x6c\x6f\x63\x6b' : '\x6e\x6f\x6e\x65';
+}
+function _0x99b0ec() {
+if (!_0x9518c5) return;
+document.getElementById('\x73\x74\x61\x72\x74\x54\x69\x6d\x65').value = '\x30\x30\x3a\x30\x30';
+document.getElementById('\x65\x6e\x64\x54\x69\x6d\x65').value = _0x9518c5.duration_string || '\x30\x30\x3a\x30\x30';
+}
+function _0x149b4b() {
+const enabled = document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x54\x6f\x67\x67\x6c\x65').checked;
+const mode = document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x4d\x6f\x64\x65\x53\x65\x6c\x65\x63\x74').value || '\x61\x75\x64\x69\x6f';
+localStorage.setItem('\x64\x61\x65\x77\x6f\x5f\x61\x75\x74\x6f\x5f\x66\x65\x74\x63\x68\x5f\x65\x6e\x61\x62\x6c\x65\x64', String(enabled));
+localStorage.setItem('\x64\x61\x65\x77\x6f\x5f\x61\x75\x74\x6f\x5f\x66\x65\x74\x63\x68\x5f\x6d\x6f\x64\x65', mode);
+if (enabled && _0x9518c5) {
+_0x45d05d(mode);
+}
+}
+(function _0x7510c2() {
+const savedEnabled = localStorage.getItem('\x64\x61\x65\x77\x6f\x5f\x61\x75\x74\x6f\x5f\x66\x65\x74\x63\x68\x5f\x65\x6e\x61\x62\x6c\x65\x64') === '\x74\x72\x75\x65';
+const savedMode = localStorage.getItem('\x64\x61\x65\x77\x6f\x5f\x61\x75\x74\x6f\x5f\x66\x65\x74\x63\x68\x5f\x6d\x6f\x64\x65') || '\x61\x75\x64\x69\x6f';
+document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x54\x6f\x67\x67\x6c\x65').checked = savedEnabled;
+document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x4d\x6f\x64\x65\x53\x65\x6c\x65\x63\x74').value = (savedMode === '\x76\x69\x64\x65\x6f') ? '\x76\x69\x64\x65\x6f' : '\x61\x75\x64\x69\x6f';
+})();
+async function _0xd1eebf() {
+if (!_0x1bf692) return;
+const urlInput = document.getElementById('\x76\x69\x64\x65\x6f\x55\x72\x6c');
+const fetchBtn = document.getElementById('\x66\x65\x74\x63\x68\x42\x74\x6e');
+const mediaPanel = document.getElementById('\x6d\x65\x64\x69\x61\x50\x61\x6e\x65\x6c');
+const url = urlInput.value.trim();
+if (!url) {
+_0x6df127('\x50\x6c\x65\x61\x73\x65\x20\x70\x61\x73\x74\x65\x20\x61\x20\x76\x69\x64\x65\x6f\x20\x55\x52\x4c\x20\x66\x69\x72\x73\x74\x2e', '\x65\x72\x72\x6f\x72');
+return;
+}
+const fetchId = ++_0xcb7ec5;
+_0x9518c5 = null;
+mediaPanel.style.display = '\x6e\x6f\x6e\x65';
+document.getElementById('\x6d\x65\x64\x69\x61\x54\x68\x75\x6d\x62').src = '';
+document.getElementById('\x6d\x65\x64\x69\x61\x54\x69\x74\x6c\x65').textContent = '';
+document.getElementById('\x6d\x65\x64\x69\x61\x44\x75\x72\x61\x74\x69\x6f\x6e').textContent = '';
+document.getElementById('\x76\x69\x64\x65\x6f\x53\x65\x6c\x65\x63\x74').innerHTML = '';
+document.getElementById('\x61\x75\x64\x69\x6f\x53\x65\x6c\x65\x63\x74').innerHTML = '';
+fetchBtn.disabled = true;
+fetchBtn.textContent = '\x46\x65\x74\x63\x68\x69\x6e\x67\x2e\x2e\x2e';
+_0x6df127('\x4c\x6f\x61\x64\x69\x6e\x67\x20\x61\x76\x61\x69\x6c\x61\x62\x6c\x65\x20\x66\x6f\x72\x6d\x61\x74\x73\x2e\x2e\x2e', '\x6d\x75\x74\x65\x64');
+try {
+const res = await fetch('\x2f\x69\x6e\x66\x6f', {
+method: '\x50\x4f\x53\x54',
+headers: { '\x43\x6f\x6e\x74\x65\x6e\x74\x2d\x54\x79\x70\x65': '\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x73\x6f\x6e' },
+body: JSON.stringify({ url })
+});
+const data = await res.json();
+if (fetchId !== _0xcb7ec5) return;
+if (!res.ok) {
+if (data.locked) { _0xcfde48(); return; }
+_0x6df127(`Error: ${data.error || 'Could not fetch video info.'}`, '\x65\x72\x72\x6f\x72');
+return;
+}
+_0x9518c5 = { ...data, url };
+document.getElementById('\x6d\x65\x64\x69\x61\x54\x69\x74\x6c\x65').textContent = data.title;
+document.getElementById('\x6d\x65\x64\x69\x61\x44\x75\x72\x61\x74\x69\x6f\x6e').textContent = `Duration: ${data.duration_string}`;
+const thumb = document.getElementById('\x6d\x65\x64\x69\x61\x54\x68\x75\x6d\x62');
+thumb.src = data.thumbnail || '';
+thumb.style.display = data.thumbnail ? '\x62\x6c\x6f\x63\x6b' : '\x6e\x6f\x6e\x65';
+_0x99b0ec();
+const videoSelect = document.getElementById('\x76\x69\x64\x65\x6f\x53\x65\x6c\x65\x63\x74');
+videoSelect.innerHTML = '';
+(data.video_formats || []).forEach(f => {
+const opt = document.createElement('\x6f\x70\x74\x69\x6f\x6e');
+opt.value = `${f.format_id}|${f.is_adaptive}`;
+opt.dataset.label = `${f.resolution} (${f.ext.toUpperCase()})`;
+opt.textContent = `${f.resolution} • ${f.ext.toUpperCase()} • ${f.size} (${f.note})`;
+videoSelect.appendChild(opt);
+});
+const audioSelect = document.getElementById('\x61\x75\x64\x69\x6f\x53\x65\x6c\x65\x63\x74');
+audioSelect.innerHTML = '';
+(data.audio_formats || []).forEach(f => {
+const opt = document.createElement('\x6f\x70\x74\x69\x6f\x6e');
+opt.value = f.bitrate;
+opt.dataset.label = `MP3 ${f.bitrate}kbps`;
+opt.textContent = f.label;
+audioSelect.appendChild(opt);
+});
+mediaPanel.style.display = '\x62\x6c\x6f\x63\x6b';
+const autoDownload = document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x54\x6f\x67\x67\x6c\x65').checked;
+if (autoDownload) {
+const chosenMode = document.getElementById('\x61\x75\x74\x6f\x46\x65\x74\x63\x68\x4d\x6f\x64\x65\x53\x65\x6c\x65\x63\x74').value || '\x61\x75\x64\x69\x6f';
+_0x45d05d(chosenMode);
+await _0x874c24();
+} else {
+_0x6df127('\x52\x65\x61\x64\x79\x21\x20\x43\x68\x6f\x6f\x73\x65\x20\x61\x20\x66\x6f\x72\x6d\x61\x74\x20\x61\x6e\x64\x20\x61\x64\x64\x20\x69\x74\x20\x74\x6f\x20\x74\x68\x65\x20\x71\x75\x65\x75\x65\x2e', '\x6f\x6b');
+}
+} catch {
+if (fetchId === _0xcb7ec5) {
+_0x6df127('\x43\x61\x6e\x6e\x6f\x74\x20\x72\x65\x61\x63\x68\x20\x6c\x6f\x63\x61\x6c\x20\x73\x65\x72\x76\x65\x72\x2e\x20\x49\x73\x20\x74\x68\x65\x20\x61\x70\x70\x20\x73\x74\x69\x6c\x6c\x20\x72\x75\x6e\x6e\x69\x6e\x67\x3f', '\x65\x72\x72\x6f\x72');
+}
+} finally {
+if (fetchId === _0xcb7ec5) {
+fetchBtn.disabled = false;
+fetchBtn.textContent = '\x46\x65\x74\x63\x68';
+}
+}
+}
+function _0x8ac973() {
+const startVal = document.getElementById('\x73\x74\x61\x72\x74\x54\x69\x6d\x65').value.trim();
+const endVal = document.getElementById('\x65\x6e\x64\x54\x69\x6d\x65').value.trim();
+const defaultEnd = _0x9518c5?.duration_string || '\x30\x30\x3a\x30\x30';
+const startDefault = (startVal === '' || startVal === '\x30\x30\x3a\x30\x30' || startVal === '\x30\x3a\x30\x30');
+const endDefault = (endVal === '' || endVal === defaultEnd);
+if (startDefault && endDefault) return { start_time: null, end_time: null };
+return { start_time: startVal, end_time: endVal };
+}
+async function _0x874c24() {
+if (!_0x9518c5 || !_0x1bf692) return;
+const trim = _0x8ac973();
+const payload = {
+url: _0x9518c5.url,
+title: _0x9518c5.title,
+type: _0x41e44b,
+start_time: trim.start_time,
+end_time: trim.end_time
+};
+if (_0x41e44b === '\x76\x69\x64\x65\x6f') {
+const sel = document.getElementById('\x76\x69\x64\x65\x6f\x53\x65\x6c\x65\x63\x74');
+if (!sel.value) return;
+const [formatId, adaptiveStr] = sel.value.split('\x7c');
+payload.format_id = formatId;
+payload.is_adaptive = (adaptiveStr === '\x74\x72\x75\x65');
+payload.quality_label = sel.options[sel.selectedIndex]?.dataset.label || '\x4d\x50\x34';
+} else {
+const sel = document.getElementById('\x61\x75\x64\x69\x6f\x53\x65\x6c\x65\x63\x74');
+payload.bitrate = sel.value;
+payload.quality_label = sel.options[sel.selectedIndex]?.dataset.label || '\x4d\x50\x33';
+}
+try {
+const res = await fetch('\x2f\x64\x6f\x77\x6e\x6c\x6f\x61\x64', {
+method: '\x50\x4f\x53\x54',
+headers: { '\x43\x6f\x6e\x74\x65\x6e\x74\x2d\x54\x79\x70\x65': '\x61\x70\x70\x6c\x69\x63\x61\x74\x69\x6f\x6e\x2f\x6a\x73\x6f\x6e' },
+body: JSON.stringify(payload)
+});
+if (res.ok) {
+_0x6df127(`Added "${_0x9518c5.title}" to queue. Paste another link anytime!`, '\x6f\x6b');
+document.getElementById('\x76\x69\x64\x65\x6f\x55\x72\x6c').value = '';
+document.getElementById('\x76\x69\x64\x65\x6f\x55\x72\x6c').focus();
+_0x49f848();
+} else {
+const data = await res.json();
+_0x6df127(data.error || '\x46\x61\x69\x6c\x65\x64\x20\x74\x6f\x20\x71\x75\x65\x75\x65\x20\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2e', '\x65\x72\x72\x6f\x72');
+}
+} catch {
+_0x6df127('\x4e\x65\x74\x77\x6f\x72\x6b\x20\x65\x72\x72\x6f\x72\x20\x77\x68\x69\x6c\x65\x20\x71\x75\x65\x75\x69\x6e\x67\x20\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x2e', '\x65\x72\x72\x6f\x72');
+}
+}
+function _0x53717f(jobId) {
+const a = document.createElement('\x61');
+a.href = `/file/${jobId}`;
+a.style.display = '\x6e\x6f\x6e\x65';
+document.body.appendChild(a);
+a.click();
+a.remove();
+}
+function _0xd1fe78(str) {
+return String(str || '')
+.replace(/&/g, '\x26\x61\x6d\x70\x3b')
+.replace(/</g, '\x26\x6c\x74\x3b')
+.replace(/>/g, '\x26\x67\x74\x3b')
+.replace(/"/g, '\x26\x71\x75\x6f\x74\x3b');
+}
+function _0xb63ab6(filter) {
+_0x4d9967 = filter;
+document.querySelectorAll('\x23\x71\x75\x65\x75\x65\x46\x69\x6c\x74\x65\x72\x50\x69\x6c\x6c\x73\x20\x2e\x66\x69\x6c\x74\x65\x72\x2d\x70\x69\x6c\x6c').forEach(btn => {
+btn.classList.toggle('\x61\x63\x74\x69\x76\x65', btn.dataset.filter === filter);
+});
+_0xc7866b(_0x730c04);
+}
+function _0x9c97ff() {
+const input = document.getElementById('\x71\x75\x65\x75\x65\x53\x65\x61\x72\x63\x68\x49\x6e\x70\x75\x74');
+const clearBtn = document.getElementById('\x71\x75\x65\x75\x65\x53\x65\x61\x72\x63\x68\x43\x6c\x65\x61\x72');
+clearBtn.style.display = input.value ? '\x62\x6c\x6f\x63\x6b' : '\x6e\x6f\x6e\x65';
+_0xc7866b(_0x730c04);
+}
+function _0x942408() {
+const input = document.getElementById('\x71\x75\x65\x75\x65\x53\x65\x61\x72\x63\x68\x49\x6e\x70\x75\x74');
+input.value = '';
+document.getElementById('\x71\x75\x65\x75\x65\x53\x65\x61\x72\x63\x68\x43\x6c\x65\x61\x72').style.display = '\x6e\x6f\x6e\x65';
+_0xc7866b(_0x730c04);
+input.focus();
+}
+function _0xc7866b(jobs) {
+const list = document.getElementById('\x71\x75\x65\x75\x65\x4c\x69\x73\x74');
+const countEl = document.getElementById('\x71\x75\x65\x75\x65\x43\x6f\x75\x6e\x74');
+_0xdc23b0 = jobs.filter(j => ['\x71\x75\x65\x75\x65\x64', '\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x69\x6e\x67', '\x70\x72\x6f\x63\x65\x73\x73\x69\x6e\x67'].includes(j.status)).length;
+_0x40d564 = jobs.length;
+countEl.textContent = jobs.length ? `(${_0xdc23b0} active / ${jobs.length} total)` : '';
+_0x61034b();
+const autoSave = document.getElementById('\x61\x75\x74\x6f\x53\x61\x76\x65\x54\x6f\x67\x67\x6c\x65').checked;
+let autoSaveDelay = 0;
+jobs.forEach(job => {
+if (!_0x47ebfe && job.status === '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64') {
+_0x4b99b3.add(job.id);
+} else if (job.status === '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64' && !_0x4b99b3.has(job.id)) {
+_0x4b99b3.add(job.id);
+if (autoSave) {
+const jobId = job.id;
+setTimeout(() => _0x53717f(jobId), autoSaveDelay);
+autoSaveDelay += 250;
+}
+}
+});
+_0x47ebfe = true;
+if (!jobs.length) {
+list.innerHTML = '\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x65\x6d\x70\x74\x79\x2d\x73\x74\x61\x74\x65\x22\x3e\x4e\x6f\x20\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x20\x79\x65\x74\x2e\x20\x51\x75\x65\x75\x65\x64\x20\x66\x69\x6c\x65\x73\x20\x61\x6e\x64\x20\x6c\x69\x76\x65\x20\x70\x72\x6f\x67\x72\x65\x73\x73\x20\x77\x69\x6c\x6c\x20\x61\x70\x70\x65\x61\x72\x20\x68\x65\x72\x65\x2e\x3c\x2f\x64\x69\x76\x3e';
+return;
+}
+const query = (document.getElementById('\x71\x75\x65\x75\x65\x53\x65\x61\x72\x63\x68\x49\x6e\x70\x75\x74')?.value || '').trim().toLowerCase();
+const filteredJobs = jobs.filter(job => {
+if (_0x4d9967 === '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64' && job.status !== '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64') return false;
+if (_0x4d9967 === '\x70\x65\x6e\x64\x69\x6e\x67' && !['\x71\x75\x65\x75\x65\x64', '\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x69\x6e\x67', '\x70\x72\x6f\x63\x65\x73\x73\x69\x6e\x67'].includes(job.status)) return false;
+if (_0x4d9967 === '\x65\x72\x72\x6f\x72' && job.status !== '\x65\x72\x72\x6f\x72') return false;
+if (query) {
+const haystack = `${job.title || ''} ${job.quality_label || ''} ${job.type || ''} ${job.status || ''}`.toLowerCase();
+if (!haystack.includes(query)) return false;
+}
+return true;
+});
+if (!filteredJobs.length) {
+list.innerHTML = '\x3c\x64\x69\x76\x20\x63\x6c\x61\x73\x73\x3d\x22\x65\x6d\x70\x74\x79\x2d\x73\x74\x61\x74\x65\x22\x3e\x4e\x6f\x20\x6d\x61\x74\x63\x68\x69\x6e\x67\x20\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x73\x20\x66\x6f\x75\x6e\x64\x2e\x20\x54\x72\x79\x20\x63\x6c\x65\x61\x72\x69\x6e\x67\x20\x79\x6f\x75\x72\x20\x73\x65\x61\x72\x63\x68\x20\x6f\x72\x20\x73\x77\x69\x74\x63\x68\x69\x6e\x67\x20\x66\x69\x6c\x74\x65\x72\x73\x2e\x3c\x2f\x64\x69\x76\x3e';
+return;
+}
+list.innerHTML = filteredJobs.map(job => {
+let badgeHtml = _0xd1fe78(job.status);
+if (job.status === '\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x69\x6e\x67') {
+badgeHtml = `<span class="spinner"></span> Downloading`;
+} else if (job.status === '\x70\x72\x6f\x63\x65\x73\x73\x69\x6e\x67') {
+const isMerging = (job.phase || '').toLowerCase().includes('\x6d\x65\x72\x67');
+badgeHtml = `<span class="spinner"></span> ${isMerging ? 'Merging...' : 'Converting...'}`;
+}
+let footerStatusHtml = '';
+if (job.status === '\x64\x6f\x77\x6e\x6c\x6f\x61\x64\x69\x6e\x67') {
+const statsParts = [];
+if (!job.indeterminate) statsParts.push(`${job.percent}%`);
+if (job.downloaded && job.total) statsParts.push(`${job.downloaded} / ${job.total}`);
+if (job.speed) statsParts.push(job.speed);
+if (job.eta) statsParts.push(`ETA ${job.eta}`);
+footerStatusHtml = _0xd1fe78(statsParts.join('\x20\u2022\x20'));
+} else if (job.status === '\x70\x72\x6f\x63\x65\x73\x73\x69\x6e\x67') {
+footerStatusHtml = `<span class="status-converting-text"><span class="spinner"></span> ${_0xd1fe78(job.phase || 'Converting file...')}</span>`;
+} else if (job.status === '\x65\x72\x72\x6f\x72') {
+footerStatusHtml = _0xd1fe78(job.error || '\x44\x6f\x77\x6e\x6c\x6f\x61\x64\x20\x66\x61\x69\x6c\x65\x64');
+} else {
+footerStatusHtml = _0xd1fe78(job.phase);
+}
+const width = job.status === '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64' ? 100 : (job.percent || 0);
+const fillClass = `progress-fill ${job.status} ${job.indeterminate ? 'indeterminate' : ''}`;
+const canRemove = (job.status === '\x63\x6f\x6d\x70\x6c\x65\x74\x65\x64' || job.status === '\x65\x72\x72\x6f\x72');
+return `
+<div class="job-card">
+<div class="job-top">
+<div style="min-width: 0;">
+<div class="job-title" title="${_0xd1fe78(job.title)}">${_0xd1fe78(job.title)}</div>
+<div class="job-tags">
+<span class="tag">${_0xd1fe78(job.quality_label || job.type.toUpperCase())}</span>
+${job.trimmed ? `<span class="tag">Trim ${_0xd1fe78(job.trim_range)}</span>` : ''}
+</div>
+</div>
+<span class="badge badge-${job.status}">${badgeHtml}</span>
+</div>
+<div class="progress-track">
+<div class="${fillClass}" style="width: ${width}%"></div>
+</div>
+<div class="job-footer">
+<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+${footerStatusHtml}
+</span>
+<div class="job-actions">
+${job.status === 'completed' ? `<a class="btn-save" href="/file/${job.id}">Save</a>` : ''}
+${canRemove ? `<button class="btn-remove" title="Remove" onclick="_0xbc1f8b('${job.id}')">&times;</button>` : ''}
+</div>
+</div>
+</div>
+`;
+}).join('');
+}
+async function _0x49f848() {
+if (!_0x1bf692) return;
+try {
+const res = await fetch('\x2f\x6a\x6f\x62\x73');
+if (res.ok) {
+const data = await res.json();
+_0x730c04 = data.jobs || [];
+_0xc7866b(_0x730c04);
+}
+} catch {}
+}
+async function _0xbc1f8b(jobId) {
+await fetch(`/jobs/${jobId}`, { method: '\x44\x45\x4c\x45\x54\x45' });
+_0x49f848();
+}
+async function _0x5d2a2c() {
+await fetch('\x2f\x6a\x6f\x62\x73\x2f\x63\x6c\x65\x61\x72', { method: '\x50\x4f\x53\x54' });
+_0x49f848();
+}
+async function _0x60ca5a() {
+try { await fetch('\x2f\x73\x68\x75\x74\x64\x6f\x77\x6e', { method: '\x50\x4f\x53\x54' }); } catch {}
+document.body.innerHTML = `
+<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:var(--muted);text-align:center;padding:20px;">
+<div>
+<h2 style="color:var(--text);margin-bottom:8px;">Daewodownload Stopped</h2>
+<p>You can close this browser tab now.</p>
+</div>
+</div>`;
+}
+_0xcfde48();
+setInterval(() => {
+if (!_0x1bf692) _0xcfde48();
+}, 1000);
+setInterval(_0x49f848, 500);
+setInterval(_0xa63ee5, 5000);
 </script>
 
 </body>
